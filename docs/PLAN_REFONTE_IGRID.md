@@ -1,0 +1,412 @@
+# Plan de refonte IGRID — maquette de prospection
+
+Document de travail établi le **samedi 8 août 2026**. Objectif : une maquette
+démontrable pour le **dimanche 9 août 2026**, en vue d'une prise de contact avec le
+dirigeant d'IGRID.
+
+Ce document est la référence du projet. Il se met à jour au fil des décisions ; il
+n'est pas un compte rendu de conversation.
+
+---
+
+## 1. Objectif
+
+IGRID est une agence de publicité et de création visuelle installée à Cotonou
+(Lot 117, Ste Rita, 01 BP 1446). Elle produit de l'identité de marque, de
+l'affichage, du packaging, des supports imprimés et des interfaces.
+
+Il ne s'agit pas de refaire le site existant, mais de livrer **deux fonctions** :
+
+1. Une **vitrine** qui démontre le savoir-faire par les réalisations.
+2. Un **outil de conversion** : le visiteur identifie son besoin, découvre la
+   prestation correspondante, voit des réalisations comparables, puis prend contact.
+
+Le site reste volontairement simple. Ce n'est pas une plateforme, et le tableau de
+bord n'est pas un CRM.
+
+**Objectif commercial d'Ednord** : décrocher ce client. Le montant importe moins
+que la référence, mais la démonstration est offerte, pas le déploiement — sans
+quoi tout ce qui suivra se négociera à partir de zéro.
+
+---
+
+## 2. Constat sur l'existant
+
+Relevé le 2026-08-08 sur `igrid.media` et sur la page Facebook `fb.com/igridcom`.
+
+### 2.1 Le site est compromis
+
+L'API REST WordPress est publique et expose :
+
+- **plus de 100 articles de spam injectés** — casinos en ligne (Vulkan Vegas,
+  Codere, 1xbet, Mostbet), contrefaçons de sneakers, VPN — en polonais, espagnol,
+  russe, azéri et japonais. Le plus récent date d'**avril 2026** : l'injection est
+  toujours active ;
+- une **page au slug pornographique** publiée sous le domaine (id 2506) ;
+- des **images de spam** dans la médiathèque (rhinoplastie, bougies d'allumage,
+  panneaux de sol), datées de mai à octobre 2023.
+
+Le texte en russe visible sur la page « Offres » n'est donc pas une panne de PHP :
+c'est du contenu injecté.
+
+**Conséquences** — risque de pénalité de référencement, risque de réputation pour
+une agence qui vend l'image, et probablement une perte de trafic déjà installée.
+
+**Règle de conduite** : constat depuis une API publique, signalement au dirigeant,
+**aucune intervention** sur leur infrastructure. Pas de tentative de connexion, pas
+de nettoyage, pas d'exploration au-delà de ce qui est publiquement lisible.
+
+### 2.2 Le site est figé, l'agence ne l'est pas
+
+Pied de page « Copyright Igrid 2018 ». Menu : Offres, Réalisations (Affichages,
+UI/UX, Logiciels, Mobiles, Prints), Deluxe, Ressources, Articles. Thème WordPress
+maison `igrid1`.
+
+Or la page Facebook (3 500 abonnés, 100 % de recommandations sur 6 avis) montre une
+agence active en 2026 : publication du 7 juillet 2026 présentant un **« Pack
+Visibilité+ »** productisé (flyers animés en vidéo, production assistée par IA), un
+**guide de la créativité** offert en aimant à prospects, un catalogue de travaux
+récents pour All Nine / C+N.
+
+**Rien de tout cela n'existe sur le site.** C'est l'argument central : ils ont trois
+ans d'avance sur leur propre vitrine.
+
+### 2.3 Les tarifs sont publics
+
+Relevés sur la page Offres — c'est un atout rare, qui permet de construire un
+configurateur de devis chiffré plutôt qu'un formulaire de contact.
+
+| Prestation | Tarif |
+|---|---|
+| Abonnement mensuel illimité | 150 000 F / mois |
+| Lot d'affiches web (5 à 20) | 40 000 – 120 000 F |
+| Roll-up / enseigne | 20 000 F |
+| Design d'étiquette | 5 000 F |
+| Magazine Deluxe | 9 000 F |
+| Formation Photoshop débutant — 20 h | 70 000 F |
+| Formation Photoshop avancé — 20 h | 70 000 F |
+| Créativité avancée — 2 mois | 100 000 F |
+
+**L'abonnement mensuel est le seul produit récurrent du catalogue, et il est
+enterré dans une liste de prix.** Il passe en haut de la page d'accueil.
+
+---
+
+## 3. Direction artistique
+
+Référence retenue : `orizon-studio.vercel.app` — coquille claire, minimale,
+éditoriale, où l'image porte tout.
+
+**Décision de couleur : coquille strictement monochrome.** Blanc chaud
+(`#faf9f7`), encre (`#0e0e0d`), échelle de gris. Aucun accent coloré hors états
+interactifs.
+
+*Justification à donner au client :* leur logo est monochrome, et chaque
+réalisation porte la couleur d'un client — le or de All Nine, le rouge de Ruby
+Store, le vert d'OrdiaK. Une interface qui apporterait sa propre couleur entrerait
+en concurrence avec chaque visuel affiché. Si IGRID impose plus tard une couleur de
+marque, elle se pose sur le seul jeton `--color-accent`.
+
+Typographie : **Instrument Sans** pour tout le texte, **JetBrains Mono** réservé
+aux étiquettes (catégorie, année, numérotation). Le crénage négatif croît avec la
+taille des titres.
+
+Contraintes reprises des conventions Sprintalys : **pas d'émoji**, **pas de dégradé
+linéaire**, jamais de recoloration d'un bouton Apple ou Google.
+
+---
+
+## 4. Architecture de l'information
+
+Le site est organisé par **besoin client**, pas par catalogue interne. Sept portes
+d'entrée, définies en code (`src/config/besoins.ts`) parce qu'elles déterminent les
+URL :
+
+| Clé | Intitulé | Recouvre |
+|---|---|---|
+| `identite` | Je lance une marque | Logo, charte, papeterie |
+| `visibilite-rue` | Je dois être vu dans la rue | Enseigne, roll-up, bâche, véhicule |
+| `reseaux-sociaux` | Mes réseaux sociaux sont vides | Flyer animé, visuels mensuels |
+| `produit-emballage` | J'ai un produit à habiller | Étiquette, packaging, sticker |
+| `application` | J'ai besoin d'une application ou d'un site | UI/UX, mobile, logiciel |
+| `support-imprime` | J'ai un document à imprimer | Flyer, magazine, catalogue |
+| `monter-en-competence` | Je veux apprendre à le faire moi-même | Formations |
+
+Parcours : **besoin → prestations rattachées (avec fourchette de prix) →
+réalisations comparables → devis**.
+
+Arborescence : `/`, `/besoins/[cle]`, `/prestations`, `/prestations/[slug]`,
+`/realisations`, `/realisations/[slug]`, `/formations`, `/articles`,
+`/articles/[slug]`, `/devis`, `/admin/*`.
+
+---
+
+## 5. Choix techniques
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Cadre | Next.js 16 (App Router, Turbopack), React 19, Tailwind 4 | Statique côté public : aucune surface d'attaque comparable à WordPress |
+| Données | Supabase (Postgres + Auth + Storage), palier gratuit | Base, authentification et stockage de visuels en un seul service |
+| Hébergement | Vercel, lien privé non indexé | Déploiement immédiat, réseau de diffusion proche du Bénin |
+| Sécurité | Sécurité au niveau ligne sur toutes les tables | Lecture publique du publié seulement ; dépôt de devis public mais **jamais relisible** par l'API, sinon le carnet de prospects fuiterait |
+| Coût d'exploitation | 0 F sur les paliers gratuits | Critère de conception, pas conséquence |
+
+**Réponse à l'objection WordPress**, qui reviendra : le dirigeant avait cherché un
+profil WordPress à l'époque, et leur site actuel en est. L'argument n'est pas
+technique mais opérationnel — le tableau de bord livré couvre 100 % de ce qu'ils
+manipulent au quotidien, le code leur appartient, et la compromission en cours
+démontre le coût réel du maintien d'un WordPress non maintenu.
+
+### 5.1 Mode démonstration locale
+
+Le site vitrine tourne **sans Supabase**. Quand les variables d'environnement sont
+absentes et qu'on n'est pas en production, les lectures sont servies depuis
+`src/data/demonstration.ts`, et un bandeau noir l'annonce en haut de chaque page.
+
+Deux raisons, et la seconde compte autant que la première :
+
+- travailler l'interface sans attendre qu'une base existe ;
+- **ne jamais confondre une démonstration figée avec un site qui se met à jour.**
+  Sans bandeau visible, on finirait par montrer au dirigeant un catalogue en dur en
+  croyant lui démontrer son propre tableau de bord.
+
+En production, aucun repli : `clientPublic()` lève. Un déploiement mal configuré
+doit échouer bruyamment plutôt que servir un catalogue que personne ne peut plus
+modifier — c'est le genre de panne qui passe inaperçue des semaines.
+
+---
+
+## 6. Modèle de données
+
+Fichier : `supabase/migrations/0001_schema_initial.sql`.
+
+- `administrateurs` — table d'autorisation. Aucun identifiant en dur : ajouter un
+  second administrateur ne demandera pas de migration.
+- `prestations` — bornes de prix nullables ; `null` signifie « sur devis » et
+  s'affiche comme tel. Jamais de prix inventé.
+- `realisations` — `visuels text[]` : une réalisation peut n'avoir qu'un visuel
+  comme en avoir douze. Contrainte : au moins un. La couverture est **dérivée** du
+  premier visuel si elle n'est pas renseignée, pas dupliquée.
+- `formations`, `articles`, `temoignages`.
+- `demandes` — réponses du configurateur en `jsonb` : les questions évolueront plus
+  vite que le schéma.
+- Le domaine `cle_besoin` rejette une clé inconnue **à l'écriture**. Une clé fausse
+  doit échouer au moment de la saisie, pas se découvrir sous forme de page vide.
+- Index GIN sur `besoins` : le filtrage par besoin est le geste central du site.
+
+### 6.1 Une seule source pour les données de démonstration
+
+Le jeu de démonstration doit exister sous deux formes : en TypeScript pour faire
+tourner le site sans base, en SQL pour peupler Supabase. Deux copies tenues à la
+main divergent toujours, et c'est celle qu'on ne teste pas qui part en production.
+
+La source est donc **`src/data/demonstration.ts`**, et le SQL en est dérivé :
+
+```
+pnpm seed:sql   →   supabase/seeds/0001_donnees_demonstration.sql
+```
+
+Le fichier SQL porte un en-tête « FICHIER GÉNÉRÉ » et ne doit jamais être édité à
+la main. Le script s'appuie sur le retrait de types natif de Node : y ajouter un
+import de valeur dans `demonstration.ts` le casserait.
+
+---
+
+## 7. Périmètre de la maquette
+
+### Dedans
+
+- Page d'accueil : ouverture, les sept besoins, réalisations, mise en avant de
+  l'abonnement, formations, appel final.
+- Parcours `/besoins/[cle]` → prestations chiffrées → réalisations comparables.
+- Index et fiche réalisation, galerie multi-visuels.
+- Page formations.
+- Configurateur de devis en 4 étapes, avec estimation de fourchette, écriture réelle
+  en base et sortie WhatsApp pré-remplie.
+- Tableau de bord : connexion administrateur unique, gestion des quatre types de
+  contenu, envoi de visuels.
+
+### Dehors, assumé
+
+Articles rédactionnels, rubrique Deluxe, ressources téléchargeables, multilingue,
+compte visiteur, paiement en ligne. Décrits dans la proposition écrite, pas codés.
+
+### Le tableau de bord, et son coût
+
+Ednord a demandé un tableau de bord **complet** (réalisations, prestations,
+formations, articles) plutôt qu'un seul écran. Conséquence assumée : quatre CRUD
+écrits quatre fois consommeraient le week-end entier.
+
+**Parade retenue** : un back-office **piloté par schéma**. Une définition
+déclarative par type de contenu ; les écrans de liste, de formulaire et d'envoi de
+visuels sont engendrés à partir d'elle. Ajouter un cinquième type coûte alors une
+dizaine de lignes. C'est aussi ce qui impressionne en démonstration.
+
+---
+
+## 8. Les visuels — le vrai chemin critique
+
+La médiathèque WordPress ne contient que **22 images légitimes**, datées de 2018 à
+2022. Toutes les images de 2023 proviennent du spam et ont été écartées.
+
+Les 22 ont été inspectées une par une. Archive complète conservée dans
+`~/WebstormProjects/igrid-refonte-assets/source-igrid/`.
+
+**12 retenues**, correspondant à 8 réalisations avec de vrais clients nommés :
+
+| Réalisation | Client | Année | Catégorie |
+|---|---|---|---|
+| Kakémonos de campagne | Quoiacheter? | 2022 | Affichage |
+| Flyers Mois du consommons local | Quoiacheter? | 2022 | Print |
+| Identité complète | Ruby Store | 2021 | Logo |
+| Identité et papeterie | OrdiaK Pro | 2022 | Logo |
+| Étiquettes produits | Negocium Center | 2022 | Print |
+| Flyer New Year's Brunch | Harold Photographie | 2022 | Print |
+| Six identités, six secteurs | — | 2021 | Logo |
+| Interfaces Abuka et Stock Manager | Enova Technologies | 2018 | Logiciel |
+
+**10 écartées**, et pourquoi :
+
+- `agla.jpg`, `agla2.jpg` — émojis et papillons, daté, dessert l'agence.
+- `facebook_community-management.jpg` — grands smileys : illustration de rubrique,
+  pas une réalisation.
+- `cover.jpg` — pochette d'album **« Booba / Veratis »**. Travail d'exercice
+  employant le nom d'un artiste réel : n'a rien à faire dans un portfolio
+  commercial et exposerait IGRID.
+- `afi.jpg`, `afi2.jpg`, `afix1.jpg`, `afi-px1.jpg` — écrans d'un jeu mobile de
+  2018, boutons bombés. Seul `afi.jpg` (le logotype) est conservé, en visuel
+  secondaire de la planche d'identités.
+- `app_promo_design.jpg`, `apps_promo_community_management.jpg`,
+  `pack_design_application_design.jpg` — interfaces de 2016-2017, dépassées.
+
+**Ce qui manque, et qui décide de la qualité de la démonstration** : leur travail
+récent — All Nine / C+N, Pack Visibilité+ — n'existe que sur Facebook et Instagram.
+Une vingtaine de visuels à enregistrer à la main. C'est le seul poste qu'un outil ne
+peut pas traiter, et c'est celui qui fera la différence.
+
+**Aucun témoignage n'est inséré.** La page Facebook annonce 6 avis à 100 %, mais
+leur texte n'est pas accessible. Fabriquer une citation attribuée à une entreprise
+réelle serait un faux, qui s'effondrerait à la première vérification du dirigeant.
+La section disparaît d'elle-même tant que la table est vide ; elle se remplira avec
+les avis réels.
+
+---
+
+## 9. Ce qui dépend d'Ednord
+
+Personne d'autre ne peut les traiter. Depuis le mode démonstration locale (§5.1),
+**le site vitrine n'est plus bloqué** : il tourne sur `localhost:3000` sans
+configuration. Ce qui suit reste nécessaire pour aller plus loin.
+
+1. **Enregistrer une vingtaine de visuels récents** depuis la page Facebook d'IGRID
+   — All Nine / C+N, Pack Visibilité+. **C'est le poste le plus déterminant** : le
+   plafond de qualité de la démonstration est fixé par les images, pas par le code.
+2. **Créer le projet Supabase** — région `eu-west`, exécuter
+   `0001_schema_initial.sql` puis `0001_donnees_demonstration.sql`, créer
+   l'utilisateur administrateur et l'insérer dans `administrateurs`, renseigner
+   `.env.local` à partir de `.env.local.example`. **Indispensable au tableau de
+   bord** (authentification, envoi de visuels) et au déploiement ; facultatif pour
+   voir le site vitrine. La clé `service_role` ne se transmet pas et ne se met nulle
+   part.
+3. **Relever les 6 avis Facebook** (texte, auteur, entreprise). Tant qu'ils
+   manquent, la section témoignages reste absente — voir §8.
+4. **Vérifier l'orthographe exacte de la marque** — IGRID ou Ygrid — avant
+   d'imprimer ou d'envoyer quoi que ce soit.
+5. **Récupérer le logo vectoriel** si possible. Le tracé actuel
+   (`src/components/ui/Logo.tsx`) est redessiné à l'œil d'après la photo de profil
+   Facebook : un logo approché est un logo faux, et une agence le verra.
+
+---
+
+## 10. Prise de contact
+
+**Position de départ** : ce n'est pas du démarchage à froid. Le dirigeant avait
+sollicité Ednord pendant sa formation pour un poste, décliné parce que le travail
+était exclusivement WordPress.
+
+**Ordre à respecter :**
+
+1. **Ouvrir par l'histoire.** « Vous m'aviez proposé de vous rejoindre pendant ma
+   formation, j'avais décliné parce que je voulais aller vers autre chose que
+   WordPress. Voilà ce que je sais faire aujourd'hui, et je l'ai appliqué à votre
+   site. » Cela dit en une phrase : je vous respecte, j'avais une raison, j'ai
+   progressé.
+2. **Signaler la compromission.** Ce n'est pas une critique, c'est un incident. Une
+   agence qui vend l'image héberge du casino et du contenu pornographique sous son
+   domaine depuis trois ans. Impossible à ignorer, et le lui apprendre place Ednord
+   du bon côté.
+3. **Montrer, ne pas présenter.** Le lien, sur son téléphone, avec ses propres
+   visuels dedans.
+4. **Nommer le manque à gagner.** « Votre abonnement mensuel à 150 000 F est le seul
+   produit récurrent de votre catalogue, et votre site ne le vend pas. Votre Pack
+   Visibilité+ de juillet n'y existe pas. »
+
+**Précautions.** Le lien de démonstration reste **privé et non indexé** tant
+qu'aucun accord n'est donné : la maquette emploie leurs visuels et leur marque.
+`robots: { index: false }` est posé dans `src/app/layout.tsx` — ne pas le retirer
+par distraction. Ne jamais montrer une capture de leurs pages de spam sans
+expliquer d'abord ce que c'est.
+
+---
+
+## 11. Risques
+
+| Risque | Parade |
+|---|---|
+| Ego d'une agence jugée sur son propre terrain | Ne jamais dire « c'est moche ». Dire « ça ne vend pas votre travail ». Coquille neutre, jugée sur la structure et la vitesse, pas sur le goût. |
+| Le web ne leur rapporte rien et ils s'en fichent | Relier le site à de l'argent : abonnement récurrent, formations remplies sans commercial, crédibilité pour viser plus gros. |
+| Retour de l'objection WordPress | Tableau de bord couvrant tout leur quotidien ; code livré ; démonstration du coût d'un WordPress non maintenu. |
+| Visuels récents indisponibles à temps | La maquette tient debout avec les 12 visuels retenus, mais son plafond de qualité est fixé par les images. Priorité absolue à la récupération Facebook. |
+| Maquette indexée sous leur nom avant accord | `robots: noindex` déjà en place ; lien non communiqué publiquement. |
+
+---
+
+## 12. Journal d'avancement
+
+Mis à jour après la première vérification à l'exécution.
+
+Trois états, et la distinction est volontaire : *écrit* veut dire que le code
+existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
+
+| Étape | État |
+|---|---|
+| Reconnaissance du site et de la page Facebook | Vérifié |
+| Récupération, inspection et tri des 22 visuels | Vérifié — 12 retenus, 10 écartés |
+| Squelette Next.js 16 / React 19 / Tailwind 4 | Vérifié |
+| Système de design monochrome, en-tête, pied de page | Vérifié |
+| Page d'accueil | **Vérifié — rendu réel contrôlé** |
+| Parcours `/besoins/[cle]` → prestation → réalisations | **Vérifié** |
+| Index et fiche réalisation, filtrage par catégorie | **Vérifié** |
+| Page formations | **Vérifié** |
+| Configurateur de devis, 4 étapes | Écrit — écran vu, **écriture en base jamais testée** |
+| Jeu de démonstration + génération du seed SQL | Vérifié (`pnpm seed:sql`) |
+| Schéma Supabase et sécurité au niveau ligne | Écrit, **jamais exécuté** |
+| Pages articles | À faire |
+| Tableau de bord piloté par schéma | À faire |
+| Déploiement Vercel | À faire |
+
+### Ce qui a été réellement contrôlé
+
+Appel HTTP sur chaque route depuis `localhost:3000`, en mode démonstration locale :
+
+- `200` sur `/`, les **sept** pages `/besoins/*`, `/prestations`,
+  `/prestations/abonnement-mensuel`, `/realisations`, `/realisations?categorie=logo`,
+  `/realisations/ordiak-pro-identite`, `/formations`, `/devis`, `/devis?besoin=identite` ;
+- `404` sur `/besoins/inexistant`, comme voulu ;
+- contenu présent dans le HTML servi : Quoiacheter?, Ruby Store, OrdiaK, Negocium,
+  l'abonnement, les formations Photoshop, les six visuels passés par l'optimiseur
+  d'images ;
+- montants rendus au format `150 000 F`, espace fine insécable comprise ;
+- `tsc --noEmit` sans erreur sur l'ensemble.
+
+### Ce qui n'a jamais tourné, et qu'il ne faut pas croire acquis
+
+- **Le chemin Supabase entier** : migration, seed, lectures sous sécurité au niveau
+  ligne, authentification. Aucune requête n'a atteint une vraie base.
+- **L'insertion d'une demande de devis.** L'écran de confirmation est câblé pour
+  n'apparaître qu'après accusé de réception de Postgres — ce garde-fou n'a donc pas
+  encore pu être éprouvé.
+- **Le rendu mobile réel.** Les points de rupture sont écrits, pas observés.
+
+À rejouer intégralement dès que `.env.local` est renseigné, et **avant** tout
+déploiement.

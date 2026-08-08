@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Système de design IGRID.
+ *
+ * Parti pris : la coquille est strictement monochrome. IGRID expose des travaux
+ * portant chacun la couleur d'un client — le or de All Nine, l'arc-en-ciel de leur
+ * guide. Une interface qui apporterait sa propre couleur entrerait en concurrence
+ * avec chaque visuel affiché. Tout est donc en niveaux de gris chauds, et la
+ * couleur vient exclusivement des images.
+ *
+ * Si le client exige plus tard une couleur de marque, elle se pose sur --color-accent
+ * et nulle part ailleurs.
+ */
+
+@theme {
+  /* Blanc légèrement chaud : sur un fond blanc pur, les visuels imprimés sur fond
+     blanc (mockups, packagings) se fondent et perdent leurs contours. */
+  --color-papier: #faf9f7;
+  --color-papier-creux: #f1efeb;
+  --color-encre: #0e0e0d;
+  --color-encre-douce: #56534c;
+  --color-encre-tenue: #8c877e;
+  --color-trait: #e2ded7;
+  --color-trait-appuye: #cbc5bb;
+  --color-accent: #0e0e0d;
+
+  --font-sans: var(--police-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--police-mono), ui-monospace, monospace;
+
+  /* Échelle d'affichage. Le crénage négatif croît avec la taille : sans lui, un
+     titre à 6rem paraît décousu. */
+  --text-affiche: clamp(2.75rem, 8vw, 7rem);
+  --text-affiche--line-height: 0.95;
+  --text-affiche--letter-spacing: -0.04em;
+  --text-titre: clamp(1.9rem, 4vw, 3.25rem);
+  --text-titre--line-height: 1.05;
+  --text-titre--letter-spacing: -0.03em;
+  --text-sous-titre: clamp(1.25rem, 2vw, 1.6rem);
+  --text-sous-titre--line-height: 1.25;
+  --text-sous-titre--letter-spacing: -0.02em;
+  /* Les étiquettes (catégorie, année, numérotation) sont en mono espacé : c'est le
+     seul écart typographique du site, il signale « métadonnée » sans couleur. */
+  --text-etiquette: 0.6875rem;
+  --text-etiquette--line-height: 1;
+  --text-etiquette--letter-spacing: 0.12em;
+
+  --ease-scene: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    background-color: var(--color-papier);
+    color: var(--color-encre);
+    -webkit-font-smoothing: antialiased;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Le site est une pile de sections pleine largeur ; une barre horizontale
+     apparaîtrait au moindre visuel débordant et ruinerait la démo sur mobile. */
+  body {
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-encre);
+    color: var(--color-papier);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-encre);
+    outline-offset: 3px;
+  }
+
+  /* Respecte le réglage système : les apparitions au défilement deviennent
+     instantanées plutôt que supprimées, sinon le contenu resterait invisible. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility etiquette {
+  font-family: var(--font-mono);
+  font-size: var(--text-etiquette);
+  letter-spacing: var(--text-etiquette--letter-spacing);
+  text-transform: uppercase;
+}
+
+/* Gouttière unique du site : toutes les sections s'y alignent, y compris les
+   grilles de visuels qui débordent volontairement. */
+@utility cadre {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 84rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
 }

@@ -1,0 +1,38 @@
+-- FICHIER GÉNÉRÉ — NE PAS ÉDITER À LA MAIN.
+-- Source : src/data/demonstration.ts — régénérer avec `pnpm seed:sql`.
+--
+-- Provenance des données, limites d'usage et raison de l'absence de témoignages :
+-- voir l'en-tête de src/data/demonstration.ts.
+
+begin;
+
+-- Rejouable : on vide avant de réinsérer.
+delete from realisations;
+delete from prestations;
+delete from formations;
+
+insert into prestations (slug, titre, resume, description, besoins, prix_min, prix_max, unite_prix, ordre) values
+  ('abonnement-mensuel', 'Abonnement mensuel illimité', 'Vos visuels produits en continu, sans repasser par un devis à chaque demande.', 'Un forfait mensuel qui couvre l''ensemble de vos besoins graphiques courants : publications pour les réseaux, affiches, supports d''annonce, déclinaisons. Vous demandez, nous produisons, sans nouvelle négociation à chaque fois.', '{"reseaux-sociaux","visibilite-rue","support-imprime"}', 150000, 150000, 'par mois', 1),
+  ('lot-affiches-web', 'Lot d''affiches web', 'De 5 à 20 visuels pour alimenter vos réseaux sur plusieurs semaines.', 'Conçues comme une série cohérente et non comme des images isolées : même grille, même traitement typographique, même signature. C''est la répétition qui rend une marque reconnaissable.', '{"reseaux-sociaux"}', 40000, 120000, 'selon le nombre', 2),
+  ('roll-up-enseigne', 'Roll-up et enseigne', 'Le support qui vous rend visible depuis la rue ou l''allée d''un salon.', 'Conception adaptée à la distance de lecture : ce qui fonctionne sur un écran de téléphone est illisible à cinq mètres.', '{"visibilite-rue"}', 20000, null, 'par support', 3),
+  ('design-etiquette', 'Design d''étiquette', 'L''habillage qui fait prendre votre produit en rayon plutôt que l''autre.', 'Étiquettes et emballages pensés pour l''impression réelle : zones de sécurité, contraintes de découpe, lisibilité des mentions obligatoires.', '{"produit-emballage"}', 5000, null, 'par référence', 4),
+  ('identite-de-marque', 'Identité de marque', 'Logo, couleurs, typographies et déclinaisons sur tous vos supports.', 'Nous ne livrons pas un logo seul. Une identité n''existe que déclinée : carte de visite, papeterie, textile, enseigne, réseaux. C''est cette cohérence qui rend une marque crédible.', '{"identite"}', null, null, null, 5),
+  ('conception-interface', 'Conception d''interface', 'Maquettes d''application mobile, de logiciel ou de site.', 'Écrans conçus dans l''ordre où l''utilisateur les rencontre, jusqu''aux états d''erreur et aux écrans vides — ce sont eux qui font échouer un produit, pas la page d''accueil.', '{"application"}', null, null, null, 6),
+  ('supports-imprimes', 'Supports imprimés', 'Flyers, dépliants, catalogues, magazines.', 'Mise en page destinée à être lue, pas seulement regardée : hiérarchie de l''information, chemin de lecture, préparation des fichiers pour l''imprimeur.', '{"support-imprime"}', null, null, null, 7);
+
+insert into realisations (slug, titre, client, secteur, annee, categorie, besoins, resume, contexte, visuels, ordre) values
+  ('quoiacheter-kakemonos', 'Kakémonos de campagne', 'Quoiacheter?', 'Commerce en ligne', 2022, 'affichage', '{"visibilite-rue","reseaux-sociaux"}', 'Deux kakémonos pour tenir un stand et une devanture avec un seul message.', 'La promesse tenait en trois mots — payez à la livraison — et devait rester lisible à plusieurs mètres, au milieu d''un salon. Tout le reste, produits et QR code, est descendu sous la ligne des yeux.', '{"/visuels/publish-241.jpg"}', 100),
+  ('quoiacheter-flyers', 'Flyers Mois du consommons local', 'Quoiacheter?', 'Commerce en ligne', 2022, 'print', '{"support-imprime","reseaux-sociaux"}', 'Deux flyers recto-verso pour une opération nationale à date fixe.', 'Deux cibles dans une même campagne : le commerçant qu''on invite à ouvrir sa boutique, l''acheteur à qui on montre le catalogue. Une face pour chacun, une charte commune.', '{"/visuels/publish-261.jpg"}', 95),
+  ('ruby-store-identite', 'Identité complète Ruby Store', 'Ruby Store', 'Commerce en ligne', 2021, 'logo', '{"identite","application"}', 'Du logo à la tenue des livreurs, en passant par l''application et le site.', 'Une identité ne se juge pas sur le logo mais sur ses déclinaisons. Celle-ci a été construite en même temps que ses supports : papeterie, carte de visite, icône d''application, maquette de boutique en ligne, polos noirs et rouges pour les équipes.', '{"/visuels/combin-ruby.jpg"}', 90),
+  ('ordiak-pro-identite', 'Identité et papeterie OrdiaK Pro', 'OrdiaK Pro', 'BTP, eaux et assainissement', 2022, 'logo', '{"identite","support-imprime"}', 'Une marque de BTP qui devait inspirer confiance sur un chantier comme dans un bureau.', 'Le casque intégré au sigle donne le métier au premier regard. Le motif de chevrons se décline de l''enveloppe au gilet de chantier, ce qui permet de reconnaître l''entreprise sans même lire son nom.', '{"/visuels/OP-temp-u2.jpg","/visuels/ordiak2.jpg"}', 85),
+  ('negocium-etiquettes', 'Étiquettes produits Negocium', 'Negocium Center', 'Agroalimentaire', 2022, 'print', '{"produit-emballage"}', 'Une gamme d''étiquettes qui se reconnaît en rayon avant d''être lue.', 'Quatre références, quatre couleurs, une même structure : le produit en photo occupe la moitié droite, le nom traverse en grand, les mentions obligatoires restent groupées à gauche. On identifie la gamme de loin, on distingue le parfum de près.', '{"/visuels/sticker-2x1.jpg"}', 80),
+  ('harold-photographie-brunch', 'Flyer New Year''s Brunch', 'Harold Photographie', 'Événementiel', 2022, 'print', '{"support-imprime","reseaux-sociaux"}', 'Un flyer d''événement où le programme et les tarifs devaient tenir sans étouffer l''image.', 'Un événement se vend sur une ambiance, mais s''achète sur un tarif. Le visuel occupe le centre, la grille de prix est traitée comme un bloc distinct en bas, lisible même en vignette sur un téléphone.', '{"/visuels/event-temp31.jpg"}', 75),
+  ('planche-identites', 'Six identités, six secteurs', null, 'Secteurs variés', 2021, 'logo', '{"identite"}', 'Oréwa, Dònan, Baby Shop, Kids House, À 2 Roues, Procom & Business.', 'Un même studio, six registres : le sceau doré d''une marque de prestige, le lettrage rond d''une boutique enfants, la ligne épurée d''un cabinet. La marque de fabrique d''une agence, c''est de ne pas en avoir une seule.', '{"/visuels/logo-combin-publish1.jpg","/visuels/creation_de_logo_design.jpg","/visuels/afi.jpg"}', 70),
+  ('abuka-stock-manager', 'Interfaces Abuka et Stock Manager', 'Enova Technologies', 'Logiciel de gestion', 2018, 'logiciel', '{"application"}', 'Écrans de connexion et tableaux de bord pour deux logiciels de gestion.', 'Deux outils métier destinés à des postes fixes, pensés pour des sessions longues : contraste tenu, zones de saisie larges, fonctions principales atteignables sans défilement.', '{"/visuels/design_interfaces_design.jpg"}', 65);
+
+insert into formations (slug, titre, niveau, duree_heures, duree_libelle, prix, resume, prerequis, ordre) values
+  ('photoshop-debutant', 'Photoshop — niveau débutant', 'debutant', 20, '20 heures', 70000, 'Prendre en main l''outil et produire seul ses premiers visuels propres.', 'Aucun. Un ordinateur portable est recommandé.', 1),
+  ('photoshop-avance', 'Photoshop — niveau avancé', 'avance', 20, '20 heures', 70000, 'Détourage, retouche, composition, préparation de fichiers pour l''impression.', 'Maîtriser les bases de l''interface et des calques.', 2),
+  ('creativite-avancee', 'Créativité avancée', 'expert', null, '2 mois', 100000, 'Passer de l''exécution à la conception : trouver l''idée avant d''ouvrir le logiciel.', 'Pratique régulière d''un outil de création graphique.', 3);
+
+commit;

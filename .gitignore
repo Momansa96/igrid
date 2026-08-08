@@ -32,6 +32,9 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# Le gabarit, lui, doit être versionné : sans lui, personne ne sait quelles
+# variables renseigner, et le projet ne démarre pas sur une nouvelle machine.
+!.env.local.example
 
 # vercel
 .vercel

@@ -1,0 +1,308 @@
+import type { CleBesoin } from "@/config/besoins";
+import type { Formation, Prestation, Realisation } from "@/types/contenus";
+
+/**
+ * Jeu de démonstration — SOURCE UNIQUE.
+ *
+ * Ce fichier sert deux usages, et c'est voulu :
+ *
+ *  1. En développement sans Supabase configuré, il alimente directement le site
+ *     (voir src/services/contenus.ts). On peut donc travailler l'interface sans
+ *     base derrière.
+ *  2. `pnpm seed:sql` en dérive supabase/seeds/0001_donnees_demonstration.sql.
+ *
+ * Ne jamais éditer le fichier SQL à la main : il serait écrasé à la génération
+ * suivante, et on se retrouverait avec deux jeux de données divergents dont un
+ * seul est testé.
+ *
+ * PROVENANCE — relevé le 2026-08-08 :
+ *  - Tarifs : page « Offres » d'igrid.media. Ce qu'IGRID ne publie pas reste à
+ *    `null`, ce qui s'affiche « Sur devis ». Aucun prix inventé.
+ *  - Visuels : médiathèque WordPress d'IGRID, fichiers de 2018 à 2022. Les
+ *    fichiers de 2023 ont été écartés — ils proviennent du spam injecté dans le
+ *    site compromis, pas d'IGRID.
+ *  - Textes de contexte : descriptifs de ce que montre le visuel. Ils n'affirment
+ *    rien sur les résultats obtenus, qu'IGRID seule connaît. À faire relire avant
+ *    toute mise en ligne publique.
+ *  - Aucun témoignage : la page Facebook annonce 6 avis à 100 %, mais leur texte
+ *    n'est pas accessible. Fabriquer une citation attribuée à une entreprise
+ *    réelle serait un faux.
+ */
+
+type PrestationSource = Omit<Prestation, "id" | "publie" | "image_url"> &
+  Partial<Pick<Prestation, "image_url">>;
+type RealisationSource = Omit<Realisation, "id" | "publie" | "couverture"> &
+  Partial<Pick<Realisation, "couverture">>;
+type FormationSource = Omit<Formation, "id" | "publie" | "programme"> &
+  Partial<Pick<Formation, "programme">>;
+
+const b = (...cles: CleBesoin[]) => cles;
+
+const prestationsSource: PrestationSource[] = [
+  {
+    slug: "abonnement-mensuel",
+    titre: "Abonnement mensuel illimité",
+    resume:
+      "Vos visuels produits en continu, sans repasser par un devis à chaque demande.",
+    description:
+      "Un forfait mensuel qui couvre l'ensemble de vos besoins graphiques courants : publications pour les réseaux, affiches, supports d'annonce, déclinaisons. Vous demandez, nous produisons, sans nouvelle négociation à chaque fois.",
+    besoins: b("reseaux-sociaux", "visibilite-rue", "support-imprime"),
+    prix_min: 150000,
+    prix_max: 150000,
+    unite_prix: "par mois",
+    ordre: 1,
+  },
+  {
+    slug: "lot-affiches-web",
+    titre: "Lot d'affiches web",
+    resume: "De 5 à 20 visuels pour alimenter vos réseaux sur plusieurs semaines.",
+    description:
+      "Conçues comme une série cohérente et non comme des images isolées : même grille, même traitement typographique, même signature. C'est la répétition qui rend une marque reconnaissable.",
+    besoins: b("reseaux-sociaux"),
+    prix_min: 40000,
+    prix_max: 120000,
+    unite_prix: "selon le nombre",
+    ordre: 2,
+  },
+  {
+    slug: "roll-up-enseigne",
+    titre: "Roll-up et enseigne",
+    resume: "Le support qui vous rend visible depuis la rue ou l'allée d'un salon.",
+    description:
+      "Conception adaptée à la distance de lecture : ce qui fonctionne sur un écran de téléphone est illisible à cinq mètres.",
+    besoins: b("visibilite-rue"),
+    prix_min: 20000,
+    prix_max: null,
+    unite_prix: "par support",
+    ordre: 3,
+  },
+  {
+    slug: "design-etiquette",
+    titre: "Design d'étiquette",
+    resume: "L'habillage qui fait prendre votre produit en rayon plutôt que l'autre.",
+    description:
+      "Étiquettes et emballages pensés pour l'impression réelle : zones de sécurité, contraintes de découpe, lisibilité des mentions obligatoires.",
+    besoins: b("produit-emballage"),
+    prix_min: 5000,
+    prix_max: null,
+    unite_prix: "par référence",
+    ordre: 4,
+  },
+  {
+    slug: "identite-de-marque",
+    titre: "Identité de marque",
+    resume: "Logo, couleurs, typographies et déclinaisons sur tous vos supports.",
+    description:
+      "Nous ne livrons pas un logo seul. Une identité n'existe que déclinée : carte de visite, papeterie, textile, enseigne, réseaux. C'est cette cohérence qui rend une marque crédible.",
+    besoins: b("identite"),
+    prix_min: null,
+    prix_max: null,
+    unite_prix: null,
+    ordre: 5,
+  },
+  {
+    slug: "conception-interface",
+    titre: "Conception d'interface",
+    resume: "Maquettes d'application mobile, de logiciel ou de site.",
+    description:
+      "Écrans conçus dans l'ordre où l'utilisateur les rencontre, jusqu'aux états d'erreur et aux écrans vides — ce sont eux qui font échouer un produit, pas la page d'accueil.",
+    besoins: b("application"),
+    prix_min: null,
+    prix_max: null,
+    unite_prix: null,
+    ordre: 6,
+  },
+  {
+    slug: "supports-imprimes",
+    titre: "Supports imprimés",
+    resume: "Flyers, dépliants, catalogues, magazines.",
+    description:
+      "Mise en page destinée à être lue, pas seulement regardée : hiérarchie de l'information, chemin de lecture, préparation des fichiers pour l'imprimeur.",
+    besoins: b("support-imprime"),
+    prix_min: null,
+    prix_max: null,
+    unite_prix: null,
+    ordre: 7,
+  },
+];
+
+const realisationsSource: RealisationSource[] = [
+  {
+    slug: "quoiacheter-kakemonos",
+    titre: "Kakémonos de campagne",
+    client: "Quoiacheter?",
+    secteur: "Commerce en ligne",
+    annee: 2022,
+    categorie: "affichage",
+    besoins: b("visibilite-rue", "reseaux-sociaux"),
+    resume: "Deux kakémonos pour tenir un stand et une devanture avec un seul message.",
+    contexte:
+      "La promesse tenait en trois mots — payez à la livraison — et devait rester lisible à plusieurs mètres, au milieu d'un salon. Tout le reste, produits et QR code, est descendu sous la ligne des yeux.",
+    visuels: ["/visuels/publish-241.jpg"],
+    ordre: 100,
+  },
+  {
+    slug: "quoiacheter-flyers",
+    titre: "Flyers Mois du consommons local",
+    client: "Quoiacheter?",
+    secteur: "Commerce en ligne",
+    annee: 2022,
+    categorie: "print",
+    besoins: b("support-imprime", "reseaux-sociaux"),
+    resume: "Deux flyers recto-verso pour une opération nationale à date fixe.",
+    contexte:
+      "Deux cibles dans une même campagne : le commerçant qu'on invite à ouvrir sa boutique, l'acheteur à qui on montre le catalogue. Une face pour chacun, une charte commune.",
+    visuels: ["/visuels/publish-261.jpg"],
+    ordre: 95,
+  },
+  {
+    slug: "ruby-store-identite",
+    titre: "Identité complète Ruby Store",
+    client: "Ruby Store",
+    secteur: "Commerce en ligne",
+    annee: 2021,
+    categorie: "logo",
+    besoins: b("identite", "application"),
+    resume: "Du logo à la tenue des livreurs, en passant par l'application et le site.",
+    contexte:
+      "Une identité ne se juge pas sur le logo mais sur ses déclinaisons. Celle-ci a été construite en même temps que ses supports : papeterie, carte de visite, icône d'application, maquette de boutique en ligne, polos noirs et rouges pour les équipes.",
+    visuels: ["/visuels/combin-ruby.jpg"],
+    ordre: 90,
+  },
+  {
+    slug: "ordiak-pro-identite",
+    titre: "Identité et papeterie OrdiaK Pro",
+    client: "OrdiaK Pro",
+    secteur: "BTP, eaux et assainissement",
+    annee: 2022,
+    categorie: "logo",
+    besoins: b("identite", "support-imprime"),
+    resume:
+      "Une marque de BTP qui devait inspirer confiance sur un chantier comme dans un bureau.",
+    contexte:
+      "Le casque intégré au sigle donne le métier au premier regard. Le motif de chevrons se décline de l'enveloppe au gilet de chantier, ce qui permet de reconnaître l'entreprise sans même lire son nom.",
+    visuels: ["/visuels/OP-temp-u2.jpg", "/visuels/ordiak2.jpg"],
+    ordre: 85,
+  },
+  {
+    slug: "negocium-etiquettes",
+    titre: "Étiquettes produits Negocium",
+    client: "Negocium Center",
+    secteur: "Agroalimentaire",
+    annee: 2022,
+    categorie: "print",
+    besoins: b("produit-emballage"),
+    resume: "Une gamme d'étiquettes qui se reconnaît en rayon avant d'être lue.",
+    contexte:
+      "Quatre références, quatre couleurs, une même structure : le produit en photo occupe la moitié droite, le nom traverse en grand, les mentions obligatoires restent groupées à gauche. On identifie la gamme de loin, on distingue le parfum de près.",
+    visuels: ["/visuels/sticker-2x1.jpg"],
+    ordre: 80,
+  },
+  {
+    slug: "harold-photographie-brunch",
+    titre: "Flyer New Year's Brunch",
+    client: "Harold Photographie",
+    secteur: "Événementiel",
+    annee: 2022,
+    categorie: "print",
+    besoins: b("support-imprime", "reseaux-sociaux"),
+    resume:
+      "Un flyer d'événement où le programme et les tarifs devaient tenir sans étouffer l'image.",
+    contexte:
+      "Un événement se vend sur une ambiance, mais s'achète sur un tarif. Le visuel occupe le centre, la grille de prix est traitée comme un bloc distinct en bas, lisible même en vignette sur un téléphone.",
+    visuels: ["/visuels/event-temp31.jpg"],
+    ordre: 75,
+  },
+  {
+    slug: "planche-identites",
+    titre: "Six identités, six secteurs",
+    client: null,
+    secteur: "Secteurs variés",
+    annee: 2021,
+    categorie: "logo",
+    besoins: b("identite"),
+    resume: "Oréwa, Dònan, Baby Shop, Kids House, À 2 Roues, Procom & Business.",
+    contexte:
+      "Un même studio, six registres : le sceau doré d'une marque de prestige, le lettrage rond d'une boutique enfants, la ligne épurée d'un cabinet. La marque de fabrique d'une agence, c'est de ne pas en avoir une seule.",
+    visuels: [
+      "/visuels/logo-combin-publish1.jpg",
+      "/visuels/creation_de_logo_design.jpg",
+      "/visuels/afi.jpg",
+    ],
+    ordre: 70,
+  },
+  {
+    slug: "abuka-stock-manager",
+    titre: "Interfaces Abuka et Stock Manager",
+    client: "Enova Technologies",
+    secteur: "Logiciel de gestion",
+    annee: 2018,
+    categorie: "logiciel",
+    besoins: b("application"),
+    resume: "Écrans de connexion et tableaux de bord pour deux logiciels de gestion.",
+    contexte:
+      "Deux outils métier destinés à des postes fixes, pensés pour des sessions longues : contraste tenu, zones de saisie larges, fonctions principales atteignables sans défilement.",
+    visuels: ["/visuels/design_interfaces_design.jpg"],
+    ordre: 65,
+  },
+];
+
+const formationsSource: FormationSource[] = [
+  {
+    slug: "photoshop-debutant",
+    titre: "Photoshop — niveau débutant",
+    niveau: "debutant",
+    duree_heures: 20,
+    duree_libelle: "20 heures",
+    prix: 70000,
+    resume: "Prendre en main l'outil et produire seul ses premiers visuels propres.",
+    prerequis: "Aucun. Un ordinateur portable est recommandé.",
+    ordre: 1,
+  },
+  {
+    slug: "photoshop-avance",
+    titre: "Photoshop — niveau avancé",
+    niveau: "avance",
+    duree_heures: 20,
+    duree_libelle: "20 heures",
+    prix: 70000,
+    resume: "Détourage, retouche, composition, préparation de fichiers pour l'impression.",
+    prerequis: "Maîtriser les bases de l'interface et des calques.",
+    ordre: 2,
+  },
+  {
+    slug: "creativite-avancee",
+    titre: "Créativité avancée",
+    niveau: "expert",
+    duree_heures: null,
+    duree_libelle: "2 mois",
+    prix: 100000,
+    resume:
+      "Passer de l'exécution à la conception : trouver l'idée avant d'ouvrir le logiciel.",
+    prerequis: "Pratique régulière d'un outil de création graphique.",
+    ordre: 3,
+  },
+];
+
+// Identifiants dérivés du slug : stables entre deux rechargements, ce qui évite
+// que React remonte toutes les cartes à chaque rendu en mode local.
+export const prestationsDemo: Prestation[] = prestationsSource.map((p) => ({
+  ...p,
+  id: `demo-prestation-${p.slug}`,
+  image_url: p.image_url ?? null,
+  publie: true,
+}));
+
+export const realisationsDemo: Realisation[] = realisationsSource.map((r) => ({
+  ...r,
+  id: `demo-realisation-${r.slug}`,
+  couverture: r.couverture ?? null,
+  publie: true,
+}));
+
+export const formationsDemo: Formation[] = formationsSource.map((f) => ({
+  ...f,
+  id: `demo-formation-${f.slug}`,
+  programme: f.programme ?? null,
+  publie: true,
+}));
