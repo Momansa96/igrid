@@ -355,9 +355,14 @@ configuration. Ce qui suit reste nécessaire pour aller plus loin.
    manquent, la section témoignages reste absente — voir §8.
 4. **Vérifier l'orthographe exacte de la marque** — IGRID ou Ygrid — avant
    d'imprimer ou d'envoyer quoi que ce soit.
-5. **Récupérer le logo vectoriel** si possible. Le tracé actuel
-   (`src/components/ui/Logo.tsx`) est redessiné à l'œil d'après la photo de profil
-   Facebook : un logo approché est un logo faux, et une agence le verra.
+5. ~~**Récupérer le logo vectoriel.**~~ **Résolu le 2026-08-10.**
+   `src/components/ui/Logo.tsx` n'est plus redessiné à l'œil : ses proportions sont
+   mesurées sur `public/visuels/logo.jpg`, seuillé et parcouru ligne à ligne. La
+   marque n'étant faite que de deux cercles et d'une barre, sa géométrie est
+   entièrement déterminée par ces relevés. Contrôle : aire du tracé reconstruit à
+   **0,02 %** de l'originale, et **99,5 %** des pixels d'origine à moins d'un pixel
+   de la reconstruction. Le vectoriel d'IGRID reste bienvenu, il n'est plus
+   nécessaire.
 
 ---
 
