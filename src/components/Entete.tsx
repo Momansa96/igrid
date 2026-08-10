@@ -44,10 +44,19 @@ export function Entete() {
 
   return (
     <header
+      // Le menu mobile ouvert exige un fond OPAQUE et surtout SANS backdrop-filter :
+      // un backdrop-filter non nul fait de l'en-tête le bloc conteneur de ses
+      // descendants « fixed ». Le panneau ci-dessous, en top-20 bottom-0, se cale
+      // alors sur les 80 px de l'en-tête au lieu de la fenêtre — hauteur calculée
+      // zéro, menu vide à l'écran alors que ses liens sont bien dans le DOM.
+      // Ne pas refusionner ces deux branches : le flou n'a rien à flouter derrière
+      // un menu plein écran, et le rétablir remet la panne.
       className={`sticky top-0 z-50 transition-colors duration-300 ${
-        defile || panneauBesoins || menuMobile
-          ? "bg-papier/95 backdrop-blur-md"
-          : "bg-transparent"
+        menuMobile
+          ? "bg-papier"
+          : defile || panneauBesoins
+            ? "bg-papier/95 backdrop-blur-md"
+            : "bg-transparent"
       }`}
       onMouseLeave={() => setPanneauBesoins(false)}
     >
