@@ -11,6 +11,10 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
+    // scripts/generer-seed.ts importe « ../src/data/demonstration.ts » avec son
+    // extension parce que le retrait de types natif de Node l'exige. Sans cette
+    // option, `next build` échoue en TS5097 sur un import pourtant correct.
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "incremental": true,
     "plugins": [
