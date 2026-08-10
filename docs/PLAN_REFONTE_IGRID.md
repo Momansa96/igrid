@@ -178,7 +178,8 @@ modifier — c'est le genre de panne qui passe inaperçue des semaines.
 
 ## 6. Modèle de données
 
-Fichier : `supabase/migrations/0001_schema_initial.sql`.
+Fichiers : `supabase/migrations/0001_schema_initial.sql`, puis
+`0002_besoins_formations.sql`.
 
 - `administrateurs` — table d'autorisation. Aucun identifiant en dur : ajouter un
   second administrateur ne demandera pas de migration.
@@ -187,7 +188,13 @@ Fichier : `supabase/migrations/0001_schema_initial.sql`.
 - `realisations` — `visuels text[]` : une réalisation peut n'avoir qu'un visuel
   comme en avoir douze. Contrainte : au moins un. La couverture est **dérivée** du
   premier visuel si elle n'est pas renseignée, pas dupliquée.
-- `formations`, `articles`, `temoignages`.
+- `formations` — porte un `besoins` comme les deux tables précédentes (migration
+  `0002`). Sans lui, `/besoins/monter-en-competence` annonçait qu'aucune prestation
+  n'était rattachée à ce besoin alors que trois formations existaient pour lui : la
+  septième porte d'entrée du site était un cul-de-sac. La correspondance vit en base
+  et non en dur dans la page, pour qu'une formation puisse un jour relever aussi
+  d'un autre besoin.
+- `articles`, `temoignages`.
 - `demandes` — réponses du configurateur en `jsonb` : les questions évolueront plus
   vite que le schéma.
 - Le domaine `cle_besoin` rejette une clé inconnue **à l'écriture**. Une clé fausse
@@ -208,7 +215,46 @@ pnpm seed:sql   →   supabase/seeds/0001_donnees_demonstration.sql
 
 Le fichier SQL porte un en-tête « FICHIER GÉNÉRÉ » et ne doit jamais être édité à
 la main. Le script s'appuie sur le retrait de types natif de Node : y ajouter un
-import de valeur dans `demonstration.ts` le casserait.
+import de valeur dans `demonstration.ts` le casserait. C'est aussi pourquoi
+`tsconfig.json` active `allowImportingTsExtensions` — l'import y porte son extension
+`.ts` par nécessité, et sans cette option `next build` échoue en `TS5097`.
+
+### 6.2 Installation de la base — procédure éprouvée
+
+Rejouée intégralement le 2026-08-09 sur le projet `eu-west-1`. À suivre telle quelle
+pour reconstruire un environnement.
+
+1. Créer le projet Supabase. **Connect > Session pooler, port 5432** : la connexion
+   directe n'écoute qu'en IPv6 et échoue sur la plupart des accès résidentiels.
+2. Exécuter `0001_schema_initial.sql`, puis `0002_besoins_formations.sql`.
+   L'éditeur SQL enveloppe le script dans une transaction : si le bloc stockage de
+   la fin échoue — `42501: must be owner of table objects` selon l'âge du projet —
+   **tout le schéma est annulé** et on croit à tort la migration cassée. Le cas
+   échéant, créer le bucket `visuels` en public depuis Storage et y poser les deux
+   policies à la main.
+3. `pnpm seed:sql`, puis exécuter `supabase/seeds/0001_donnees_demonstration.sql`.
+   Ne rien téléverser dans le bucket : les visuels du jeu de démonstration sont des
+   chemins relatifs servis depuis `public/`.
+4. Authentication > Users > Add user, **Auto Confirm User coché**, puis
+   `insert into administrateurs (utilisateur_id) values ('<uuid>');`. Sans cette
+   ligne, `est_administrateur()` rend `false` y compris pour son auteur.
+5. Renseigner `.env.local` **en dernier** : `contenus.ts` quitte le mode
+   démonstration dès que les deux variables `NEXT_PUBLIC_` sont présentes, et sert
+   alors des pages vides tant que le seed n'est pas passé. Redémarrer `pnpm dev` —
+   `next.config.ts` calcule l'hôte des images au démarrage, un rechargement à chaud
+   ne suffit pas.
+
+Trois secrets, trois traitements distincts :
+
+- les deux clés `NEXT_PUBLIC_` sont **publiques** — elles partent dans le navigateur,
+  c'est prévu, et ce sont les policies qui protègent les données, pas leur discrétion ;
+- la chaîne de connexion `postgres` ouvre un accès complet, au-dessus de la sécurité
+  au niveau ligne. Elle vit dans `.env.local`, jamais dans `.env.local.example` qui
+  est versionné, jamais dans une conversation ;
+- la clé `service_role` contourne toutes les policies. Elle ne se transmet pas et ne
+  se met nulle part.
+
+Un secret qui a transité par un canal non sûr se remplace ; il ne se surveille pas.
 
 ---
 
@@ -301,13 +347,10 @@ configuration. Ce qui suit reste nécessaire pour aller plus loin.
 1. **Enregistrer une vingtaine de visuels récents** depuis la page Facebook d'IGRID
    — All Nine / C+N, Pack Visibilité+. **C'est le poste le plus déterminant** : le
    plafond de qualité de la démonstration est fixé par les images, pas par le code.
-2. **Créer le projet Supabase** — région `eu-west`, exécuter
-   `0001_schema_initial.sql` puis `0001_donnees_demonstration.sql`, créer
-   l'utilisateur administrateur et l'insérer dans `administrateurs`, renseigner
-   `.env.local` à partir de `.env.local.example`. **Indispensable au tableau de
-   bord** (authentification, envoi de visuels) et au déploiement ; facultatif pour
-   voir le site vitrine. La clé `service_role` ne se transmet pas et ne se met nulle
-   part.
+2. ~~**Créer le projet Supabase.**~~ **Fait le 2026-08-09** — projet `eu-west-1`,
+   schéma, seed et compte administrateur en place, procédure consignée en §6.2.
+   Reste à **réinitialiser le mot de passe de la base** : celui d'origine a transité
+   par une conversation, il est compromis.
 3. **Relever les 6 avis Facebook** (texte, auteur, entreprise). Tant qu'ils
    manquent, la section témoignages reste absente — voir §8.
 4. **Vérifier l'orthographe exacte de la marque** — IGRID ou Ygrid — avant
@@ -363,7 +406,7 @@ expliquer d'abord ce que c'est.
 
 ## 12. Journal d'avancement
 
-Mis à jour après la première vérification à l'exécution.
+Mis à jour le 2026-08-09, après la mise en service de la base.
 
 Trois états, et la distinction est volontaire : *écrit* veut dire que le code
 existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
@@ -378,12 +421,14 @@ existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
 | Parcours `/besoins/[cle]` → prestation → réalisations | **Vérifié** |
 | Index et fiche réalisation, filtrage par catégorie | **Vérifié** |
 | Page formations | **Vérifié** |
-| Configurateur de devis, 4 étapes | Écrit — écran vu, **écriture en base jamais testée** |
+| Configurateur de devis, 4 étapes | Écrit — Postgres accepte l'insertion en `anon`, **le formulaire lui-même reste non éprouvé** |
 | Jeu de démonstration + génération du seed SQL | Vérifié (`pnpm seed:sql`) |
-| Schéma Supabase et sécurité au niveau ligne | Écrit, **jamais exécuté** |
+| Schéma Supabase et sécurité au niveau ligne | **Vérifié en base réelle** |
+| Formations rattachées aux besoins | **Vérifié** — migration `0002`, rendu contrôlé |
+| `pnpm build` | **Vérifié** — 15 pages, les 7 besoins pré-rendus |
 | Pages articles | À faire |
-| Tableau de bord piloté par schéma | À faire |
-| Déploiement Vercel | À faire |
+| Tableau de bord piloté par schéma | À faire — l'autorisation est prête, l'écran manque |
+| Déploiement Vercel | À faire, mais débloqué : le build passe |
 
 ### Ce qui a été réellement contrôlé
 
@@ -396,17 +441,36 @@ Appel HTTP sur chaque route depuis `localhost:3000`, en mode démonstration loca
 - contenu présent dans le HTML servi : Quoiacheter?, Ruby Store, OrdiaK, Negocium,
   l'abonnement, les formations Photoshop, les six visuels passés par l'optimiseur
   d'images ;
-- montants rendus au format `150 000 F`, espace fine insécable comprise ;
-- `tsc --noEmit` sans erreur sur l'ensemble.
+- montants rendus au format `150 000 F`, espace fine insécable comprise.
 
-### Ce qui n'a jamais tourné, et qu'il ne faut pas croire acquis
+L'affirmation « `tsc --noEmit` sans erreur sur l'ensemble » qui figurait ici était
+**fausse** : le typage échouait en `TS5097` sur `scripts/generer-seed.ts`, et Vercel
+aurait refusé le déploiement au premier essai. Corrigé dans `tsconfig.json`.
 
-- **Le chemin Supabase entier** : migration, seed, lectures sous sécurité au niveau
-  ligne, authentification. Aucune requête n'a atteint une vraie base.
-- **L'insertion d'une demande de devis.** L'écran de confirmation est câblé pour
-  n'apparaître qu'après accusé de réception de Postgres — ce garde-fou n'a donc pas
-  encore pu être éprouvé.
+### Contrôlé sur la base réelle — 2026-08-09
+
+Sur le projet Supabase, en `psql`, écritures de test en transaction annulée :
+
+- schéma complet — 7 tables, RLS active sur les 7, 13 policies, 2 index GIN,
+  5 triggers, bucket `visuels` public avec ses 2 policies ;
+- lectures en rôle `anon` : mêmes comptes qu'en `postgres`, donc rien n'est masqué
+  par erreur ;
+- une prestation passée à `publie = false` disparaît pour le public et **reste
+  visible pour l'administrateur** ;
+- dépôt d'une demande en `anon` : accepté ; relecture de `demandes` en `anon`
+  **comme** en compte connecté absent de `administrateurs` : 0 ligne. Le carnet de
+  prospects est étanche dans les deux cas ;
+- la contrainte `demandes_un_moyen_de_reponse` rejette une demande sans téléphone
+  ni email ;
+- 7 pages en `200` avec le contenu issu de la base, bandeau de démonstration absent,
+  aucun `[igrid.lecture.echec]` dans le journal ;
+- `pnpm build` complet.
+
+### Ce qui n'a toujours jamais tourné
+
+- **L'envoi du formulaire `/devis`.** Postgres accepte l'insertion, mais
+  `enregistrerDemande` n'a jamais été appelée depuis l'écran. L'accusé de réception
+  qui conditionne l'affichage du succès reste donc non éprouvé.
 - **Le rendu mobile réel.** Les points de rupture sont écrits, pas observés.
-
-À rejouer intégralement dès que `.env.local` est renseigné, et **avant** tout
-déploiement.
+- **Le déploiement Vercel**, et avec lui le comportement des variables
+  d'environnement hors de la machine de développement.
