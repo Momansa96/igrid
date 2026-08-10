@@ -400,13 +400,14 @@ expliquer d'abord ce que c'est.
 | Le web ne leur rapporte rien et ils s'en fichent | Relier le site à de l'argent : abonnement récurrent, formations remplies sans commercial, crédibilité pour viser plus gros. |
 | Retour de l'objection WordPress | Tableau de bord couvrant tout leur quotidien ; code livré ; démonstration du coût d'un WordPress non maintenu. |
 | Visuels récents indisponibles à temps | La maquette tient debout avec les 12 visuels retenus, mais son plafond de qualité est fixé par les images. Priorité absolue à la récupération Facebook. |
-| Maquette indexée sous leur nom avant accord | `robots: noindex` déjà en place ; lien non communiqué publiquement. |
+| Maquette indexée sous leur nom avant accord | `robots: noindex` **vérifié sur le site en ligne** ; lien non communiqué publiquement. |
+| Projet Supabase suspendu au moment de la démonstration | Le palier gratuit suspend un projet après **7 jours sans requête**. Une démo qui dort deux semaines casse précisément quand le dirigeant clique. Une visite hebdomadaire suffit. |
 
 ---
 
 ## 12. Journal d'avancement
 
-Mis à jour le 2026-08-09, après la mise en service de la base.
+Mis à jour le 2026-08-10, après la mise en ligne sur Vercel.
 
 Trois états, et la distinction est volontaire : *écrit* veut dire que le code
 existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
@@ -426,9 +427,10 @@ existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
 | Schéma Supabase et sécurité au niveau ligne | **Vérifié en base réelle** |
 | Formations rattachées aux besoins | **Vérifié** — migration `0002`, rendu contrôlé |
 | `pnpm build` | **Vérifié** — 15 pages, les 7 besoins pré-rendus |
-| Pages articles | À faire |
+| Menu mobile | Corrigé — **rendu jamais observé sur un vrai téléphone** |
+| Pages articles | À faire — **et le lien du menu est mort en production** (voir plus bas) |
 | Tableau de bord piloté par schéma | À faire — l'autorisation est prête, l'écran manque |
-| Déploiement Vercel | À faire, mais débloqué : le build passe |
+| Déploiement Vercel | **En ligne et vérifié** — <https://igrid-phi.vercel.app> |
 
 ### Ce qui a été réellement contrôlé
 
@@ -466,11 +468,46 @@ Sur le projet Supabase, en `psql`, écritures de test en transaction annulée :
   aucun `[igrid.lecture.echec]` dans le journal ;
 - `pnpm build` complet.
 
+### Contrôlé en production — 2026-08-10
+
+Sur <https://igrid-phi.vercel.app> :
+
+- 9 routes en `200`, `/besoins/inexistant` en `404` ;
+- `noindex, nofollow` servi sur la racine comme sur une page profonde — la démo ne
+  peut pas être indexée sous le nom du client ;
+- contenu issu de la base, aucun bandeau de démonstration ;
+- migration `0002` en ligne : les 3 formations remontent bien sur
+  `/besoins/monter-en-competence` ;
+- `_next/image` sert du JPEG optimisé.
+
+Mesures, trois fois par route : `/realisations` 0,93 – 1,06 s et
+`/prestations/abonnement-mensuel` 0,86 – 1,40 s, toujours en `MISS` ; la page
+d'accueil à 0,42 s une fois chaude. En-tête `x-vercel-id: cpt1::iad1` — les
+fonctions tournent à Washington alors que la base est en Irlande. Deux leviers non
+appliqués, volontairement remis à après la prospection : `"regions": ["dub1"]` dans
+un `vercel.json`, et un `generateStaticParams` sur `/prestations/[slug]` et
+`/realisations/[slug]`, qui sortirait la base du chemin de la requête.
+
+### Défauts connus, non corrigés
+
+- **Le lien « Articles » du menu pointe vers `/articles`, qui répond `404`** — en
+  local comme en production, sur mobile comme sur bureau. Un prospect qui clique
+  depuis la navigation principale tombe sur une page d'erreur. À trancher avec la
+  contradiction ci-dessous.
+- **Contradiction dans ce document** : §7 range les articles rédactionnels dans
+  « Dehors, assumé », alors que le tableau de bord doit gérer « les quatre types de
+  contenu », articles compris, et que la table `articles` existe en base. Trois
+  issues possibles — pages publiques dehors mais gestion dedans, tout dehors, tout
+  dedans — et elles ne coûtent pas la même chose. À trancher **avant** d'attaquer le
+  tableau de bord.
+
 ### Ce qui n'a toujours jamais tourné
 
-- **L'envoi du formulaire `/devis`.** Postgres accepte l'insertion, mais
+- **L'envoi du formulaire `/devis`.** Postgres accepte l'insertion en `anon`, mais
   `enregistrerDemande` n'a jamais été appelée depuis l'écran. L'accusé de réception
-  qui conditionne l'affichage du succès reste donc non éprouvé.
-- **Le rendu mobile réel.** Les points de rupture sont écrits, pas observés.
-- **Le déploiement Vercel**, et avec lui le comportement des variables
-  d'environnement hors de la machine de développement.
+  qui conditionne l'affichage du succès reste donc non éprouvé, et c'est la fonction
+  de conversion du site.
+- **Le rendu mobile, à l'œil.** Un défaut y a été trouvé et corrigé — le panneau du
+  menu, en `fixed`, était contenu par l'en-tête à cause de son `backdrop-filter`, ce
+  qui lui donnait une hauteur calculée nulle : le menu s'ouvrait vide alors que ses
+  liens étaient dans le DOM. Le correctif n'a pas encore été vu sur un téléphone.
