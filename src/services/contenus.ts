@@ -153,15 +153,16 @@ export async function realisationParSlug(slug: string): Promise<Realisation | nu
 
 // --- Formations ------------------------------------------------------------
 
-export async function listerFormations(): Promise<Formation[]> {
+export async function listerFormations(besoin?: CleBesoin): Promise<Formation[]> {
   if (modeDemonstrationLocale) {
-    return [...formationsDemo].sort((a, z) => a.ordre - z.ordre);
+    return formationsDemo
+      .filter((f) => !besoin || f.besoins.includes(besoin))
+      .sort((a, z) => a.ordre - z.ordre);
   }
 
-  return lire<Formation>(
-    "formations",
-    clientPublic().from("formations").select("*").order("ordre"),
-  );
+  let requete = clientPublic().from("formations").select("*").order("ordre");
+  if (besoin) requete = requete.contains("besoins", [besoin]);
+  return lire<Formation>(`formations(besoin=${besoin ?? "tous"})`, requete);
 }
 
 // --- Articles --------------------------------------------------------------

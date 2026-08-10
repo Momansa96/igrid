@@ -1,7 +1,7 @@
 import type { CleBesoin } from "@/config/besoins";
 
 /**
- * Miroir TypeScript de supabase/migrations/0001_schema_initial.sql.
+ * Miroir TypeScript des migrations de supabase/migrations/.
  *
  * Toute modification du schéma se répercute ici dans le même commit : un type qui
  * ment est pire qu'une absence de type, parce qu'il fait taire le compilateur
@@ -73,6 +73,7 @@ export type Formation = {
   slug: string;
   titre: string;
   niveau: NiveauFormation;
+  besoins: CleBesoin[];
   duree_heures: number | null;
   duree_libelle: string | null;
   prix: number | null;

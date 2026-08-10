@@ -91,15 +91,16 @@ lignes.push(
 
 lignes.push(
   "",
-  "insert into formations (slug, titre, niveau, duree_heures, duree_libelle, prix, resume, prerequis, ordre) values",
+  "insert into formations (slug, titre, niveau, besoins, duree_heures, duree_libelle, prix, resume, prerequis, ordre) values",
 );
 
 lignes.push(
   formationsDemo
     .map(
       (f) =>
-        `  (${texte(f.slug)}, ${texte(f.titre)}, ${texte(f.niveau)}, ${nombre(f.duree_heures)}, ` +
-        `${texte(f.duree_libelle)}, ${nombre(f.prix)}, ${texte(f.resume)}, ${texte(f.prerequis)}, ${f.ordre})`,
+        `  (${texte(f.slug)}, ${texte(f.titre)}, ${texte(f.niveau)}, ${tableau(f.besoins)}, ` +
+        `${nombre(f.duree_heures)}, ${texte(f.duree_libelle)}, ${nombre(f.prix)}, ` +
+        `${texte(f.resume)}, ${texte(f.prerequis)}, ${f.ordre})`,
     )
     .join(",\n") + ";",
 );

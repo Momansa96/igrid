@@ -5,7 +5,12 @@ import { BoutonLien } from "@/components/ui/Bouton";
 import { CartePrestation } from "@/components/CartePrestation";
 import { EnTetePage } from "@/components/EnTetePage";
 import { GrilleRealisations } from "@/components/CarteRealisation";
-import { listerPrestations, listerRealisations } from "@/services/contenus";
+import { ListeFormations } from "@/components/CarteFormation";
+import {
+  listerFormations,
+  listerPrestations,
+  listerRealisations,
+} from "@/services/contenus";
 
 export const revalidate = 60;
 
@@ -37,9 +42,10 @@ export default async function PageBesoin(props: PageProps<"/besoins/[cle]">) {
   const besoin = besoinParCle(cle);
   if (!besoin) notFound();
 
-  const [prestations, realisations] = await Promise.all([
+  const [prestations, realisations, formations] = await Promise.all([
     listerPrestations(cle),
     listerRealisations({ besoin: cle, limite: 6 }),
+    listerFormations(cle),
   ]);
 
   return (
@@ -57,22 +63,35 @@ export default async function PageBesoin(props: PageProps<"/besoins/[cle]">) {
         </ul>
       </EnTetePage>
 
-      <section className="cadre pb-20">
-        <h2 className="etiquette text-encre-tenue">Ce que nous faisons pour ça</h2>
-
-        {prestations.length > 0 ? (
+      {prestations.length > 0 && (
+        <section className="cadre pb-20">
+          <h2 className="etiquette text-encre-tenue">Ce que nous faisons pour ça</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {prestations.map((prestation) => (
               <CartePrestation key={prestation.id} prestation={prestation} />
             ))}
           </div>
-        ) : (
+        </section>
+      )}
+
+      {formations.length > 0 && (
+        <section className="cadre pb-20">
+          <h2 className="etiquette text-encre-tenue">Ce que nous vous apprenons à faire</h2>
+          <ListeFormations formations={formations} niveauTitre="h3" className="mt-8" />
+        </section>
+      )}
+
+      {/* Le repli ne s'affiche que si rien ne répond au besoin : le montrer sous une
+          liste de formations reviendrait à contredire la page juste au-dessus. */}
+      {prestations.length === 0 && formations.length === 0 && (
+        <section className="cadre pb-20">
+          <h2 className="etiquette text-encre-tenue">Ce que nous faisons pour ça</h2>
           <p className="mt-8 max-w-lg text-encre-douce">
             Aucune prestation n&apos;est encore rattachée à ce besoin. Décrivez-le nous
             directement, nous vous répondrons avec une proposition chiffrée.
           </p>
-        )}
-      </section>
+        </section>
+      )}
 
       {realisations.length > 0 && (
         <section className="border-y border-trait bg-papier-creux">

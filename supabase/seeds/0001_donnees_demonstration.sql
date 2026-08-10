@@ -30,9 +30,9 @@ insert into realisations (slug, titre, client, secteur, annee, categorie, besoin
   ('planche-identites', 'Six identités, six secteurs', null, 'Secteurs variés', 2021, 'logo', '{"identite"}', 'Oréwa, Dònan, Baby Shop, Kids House, À 2 Roues, Procom & Business.', 'Un même studio, six registres : le sceau doré d''une marque de prestige, le lettrage rond d''une boutique enfants, la ligne épurée d''un cabinet. La marque de fabrique d''une agence, c''est de ne pas en avoir une seule.', '{"/visuels/logo-combin-publish1.jpg","/visuels/creation_de_logo_design.jpg","/visuels/afi.jpg"}', 70),
   ('abuka-stock-manager', 'Interfaces Abuka et Stock Manager', 'Enova Technologies', 'Logiciel de gestion', 2018, 'logiciel', '{"application"}', 'Écrans de connexion et tableaux de bord pour deux logiciels de gestion.', 'Deux outils métier destinés à des postes fixes, pensés pour des sessions longues : contraste tenu, zones de saisie larges, fonctions principales atteignables sans défilement.', '{"/visuels/design_interfaces_design.jpg"}', 65);
 
-insert into formations (slug, titre, niveau, duree_heures, duree_libelle, prix, resume, prerequis, ordre) values
-  ('photoshop-debutant', 'Photoshop — niveau débutant', 'debutant', 20, '20 heures', 70000, 'Prendre en main l''outil et produire seul ses premiers visuels propres.', 'Aucun. Un ordinateur portable est recommandé.', 1),
-  ('photoshop-avance', 'Photoshop — niveau avancé', 'avance', 20, '20 heures', 70000, 'Détourage, retouche, composition, préparation de fichiers pour l''impression.', 'Maîtriser les bases de l''interface et des calques.', 2),
-  ('creativite-avancee', 'Créativité avancée', 'expert', null, '2 mois', 100000, 'Passer de l''exécution à la conception : trouver l''idée avant d''ouvrir le logiciel.', 'Pratique régulière d''un outil de création graphique.', 3);
+insert into formations (slug, titre, niveau, besoins, duree_heures, duree_libelle, prix, resume, prerequis, ordre) values
+  ('photoshop-debutant', 'Photoshop — niveau débutant', 'debutant', '{"monter-en-competence"}', 20, '20 heures', 70000, 'Prendre en main l''outil et produire seul ses premiers visuels propres.', 'Aucun. Un ordinateur portable est recommandé.', 1),
+  ('photoshop-avance', 'Photoshop — niveau avancé', 'avance', '{"monter-en-competence"}', 20, '20 heures', 70000, 'Détourage, retouche, composition, préparation de fichiers pour l''impression.', 'Maîtriser les bases de l''interface et des calques.', 2),
+  ('creativite-avancee', 'Créativité avancée', 'expert', '{"monter-en-competence"}', null, '2 mois', 100000, 'Passer de l''exécution à la conception : trouver l''idée avant d''ouvrir le logiciel.', 'Pratique régulière d''un outil de création graphique.', 3);
 
 commit;
