@@ -55,10 +55,15 @@ export default async function Accueil() {
           <h1 className="mt-8 text-affiche font-semibold text-balance">
             Ce que vous vendez mérite d&apos;être reconnu avant d&apos;être lu.
           </h1>
+          {/* L'école appartient à cette phrase : c'est le seul endroit du site qui
+              dise ce qu'est IGRID, et elle l'omettait. Le site décrivait une agence
+              qui fait accessoirement des formations, alors qu'IGRID revendique cinq
+              ans à former des créatifs et une marque dédiée. */}
           <p className="mt-8 max-w-lg text-sous-titre text-encre-douce">
-            Identité, affichage, packaging, supports imprimés et interfaces. Dites-nous
-            ce qu&apos;il vous manque — nous vous montrons ce que nous avons déjà fait
-            pour quelqu&apos;un qui était à votre place.
+            Identité, affichage, packaging, supports imprimés, interfaces. Et une école
+            pour qui veut apprendre à le faire. Dites-nous ce qu&apos;il vous manque —
+            nous vous montrons ce que nous avons déjà fait pour quelqu&apos;un qui était
+            à votre place.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <BoutonLien href="/devis">Dites-nous ce qu&apos;il vous manque</BoutonLien>
@@ -271,9 +276,12 @@ export default async function Accueil() {
       {formations.length > 0 && (
         <section className="cadre grid gap-10 py-20 lg:grid-cols-[1fr_1.2fr] lg:py-28">
           <div>
-            <p className="etiquette text-encre-tenue">Formations</p>
+            {/* « Ou apprenez... » posait l'école comme un repli, l'alternative à ce
+                qui précède. C'est une seconde activité, avec sa marque et sa page :
+                le titre l'énonce, l'étiquette la nomme. */}
+            <p className="etiquette text-encre-tenue">Spanic, l&apos;école d&apos;IGRID</p>
             <h2 className="mt-5 text-titre font-semibold text-balance">
-              Ou apprenez à le faire vous-même.
+              Nous ne faisons pas que produire : nous formons.
             </h2>
             {/* Décrit la FORME de l'offre — un cursus long, des modules courts —
                 plutôt que les intitulés du moment. Nommer Photoshop rendait la
