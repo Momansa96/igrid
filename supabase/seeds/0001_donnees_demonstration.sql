@@ -46,8 +46,9 @@ insert into realisations (slug, titre, client, secteur, annee, categorie, besoin
   ('abuka-stock-manager', 'Interfaces Abuka et Stock Manager', 'Enova Technologies', 'Logiciel de gestion', 2018, 'logiciel', '{"application"}', 'Écrans de connexion et tableaux de bord pour deux logiciels de gestion.', 'Deux outils métier destinés à des postes fixes, pensés pour des sessions longues : contraste tenu, zones de saisie larges, fonctions principales atteignables sans défilement.', '{"/visuels/design_interfaces_design.jpg"}', 65);
 
 insert into formations (slug, titre, niveau, besoins, duree_heures, duree_libelle, prix, resume, prerequis, ordre) values
-  ('photoshop-debutant', 'Photoshop — niveau débutant', 'debutant', '{"monter-en-competence"}', 20, '20 heures', 70000, 'Prendre en main l''outil et produire seul ses premiers visuels propres.', 'Aucun. Un ordinateur portable est recommandé.', 1),
-  ('photoshop-avance', 'Photoshop — niveau avancé', 'avance', '{"monter-en-competence"}', 20, '20 heures', 70000, 'Détourage, retouche, composition, préparation de fichiers pour l''impression.', 'Maîtriser les bases de l''interface et des calques.', 2),
-  ('creativite-avancee', 'Créativité avancée', 'expert', '{"monter-en-competence"}', null, '2 mois', 100000, 'Passer de l''exécution à la conception : trouver l''idée avant d''ouvrir le logiciel.', 'Pratique régulière d''un outil de création graphique.', 3);
+  ('gradient-graphisme', 'Gradient — le graphisme de zéro en huit mois', 'debutant', '{"monter-en-competence"}', null, '8 mois', null, 'La formation longue de Spanic, l''école d''IGRID : partir de zéro et sortir avec un métier.', 'Aucun. La formation part de zéro.', 1),
+  ('photoshop-debutant', 'Photoshop — niveau débutant', 'debutant', '{"monter-en-competence"}', 20, '20 heures', 70000, 'Prendre en main l''outil et produire seul ses premiers visuels propres.', 'Aucun. Un ordinateur portable est recommandé.', 2),
+  ('photoshop-avance', 'Photoshop — niveau avancé', 'avance', '{"monter-en-competence"}', 20, '20 heures', 70000, 'Détourage, retouche, composition, préparation de fichiers pour l''impression.', 'Maîtriser les bases de l''interface et des calques.', 3),
+  ('creativite-avancee', 'Créativité avancée', 'expert', '{"monter-en-competence"}', null, '2 mois', 100000, 'Passer de l''exécution à la conception : trouver l''idée avant d''ouvrir le logiciel.', 'Pratique régulière d''un outil de création graphique.', 4);
 
 commit;

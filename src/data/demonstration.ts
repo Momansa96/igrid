@@ -488,6 +488,26 @@ const realisationsSource: RealisationSource[] = [
 
 const formationsSource: FormationSource[] = [
   {
+    slug: "gradient-graphisme",
+    titre: "Gradient — le graphisme de zéro en huit mois",
+    niveau: "debutant",
+    besoins: b("monter-en-competence"),
+    // Une formation qui se compte en mois, pas en heures : duree_heures reste nul
+    // et c'est le libellé qui parle. Convertir en heures donnerait un nombre exact
+    // et faux.
+    duree_heures: null,
+    duree_libelle: "8 mois",
+    // IGRID ne publie pas ce tarif. « Sur devis » s'affiche à la place — jamais un
+    // montant approché.
+    prix: null,
+    resume:
+      "La formation longue de Spanic, l'école d'IGRID : partir de zéro et sortir avec un métier.",
+    programme:
+      "Au programme : théorie de la couleur et typographie, identité visuelle et branding, design digital et print. Six mois de cours pratiques en demi-journées, puis un mois d'immersion en agence chez IGRID, puis un mois d'ateliers chez ceux qui fabriquent ce qu'on dessine — menuiserie ou soudure, imprimerie, sérigraphie, reportage. Le cursus déborde volontairement du graphisme : bases de l'intelligence artificielle, community management, marketing digital et comptabilité.",
+    prerequis: "Aucun. La formation part de zéro.",
+    ordre: 1,
+  },
+  {
     slug: "photoshop-debutant",
     titre: "Photoshop — niveau débutant",
     niveau: "debutant",
@@ -497,7 +517,7 @@ const formationsSource: FormationSource[] = [
     prix: 70000,
     resume: "Prendre en main l'outil et produire seul ses premiers visuels propres.",
     prerequis: "Aucun. Un ordinateur portable est recommandé.",
-    ordre: 1,
+    ordre: 2,
   },
   {
     slug: "photoshop-avance",
@@ -509,7 +529,7 @@ const formationsSource: FormationSource[] = [
     prix: 70000,
     resume: "Détourage, retouche, composition, préparation de fichiers pour l'impression.",
     prerequis: "Maîtriser les bases de l'interface et des calques.",
-    ordre: 2,
+    ordre: 3,
   },
   {
     slug: "creativite-avancee",
@@ -522,7 +542,7 @@ const formationsSource: FormationSource[] = [
     resume:
       "Passer de l'exécution à la conception : trouver l'idée avant d'ouvrir le logiciel.",
     prerequis: "Pratique régulière d'un outil de création graphique.",
-    ordre: 3,
+    ordre: 4,
   },
 ];
 
