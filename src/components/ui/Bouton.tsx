@@ -1,14 +1,28 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-type Ton = "plein" | "contour" | "nu";
+type Ton = "plein" | "contour" | "nu" | "plein-clair" | "contour-clair";
 
+/**
+ * Les trois premiers tons supposent un fond papier. Les deux suivants sont leurs
+ * équivalents sur fond sombre — couverture, bloc abonnement.
+ *
+ * Ils existent en tant que tons plutôt que comme classes ajoutées au cas par cas :
+ * poser `bg-papier` par-dessus le `bg-transparent` d'un ton clair ne fonctionne pas
+ * de façon fiable, Tailwind départageant deux utilitaires de même nature par leur
+ * ordre dans la feuille générée et non par leur ordre dans l'attribut. Le bouton
+ * pouvait donc rester transparent, et disparaître sur fond sombre.
+ */
 const tons: Record<Ton, string> = {
   plein:
     "bg-encre text-papier hover:bg-encre-douce border border-encre hover:border-encre-douce",
   contour:
     "bg-transparent text-encre border border-trait-appuye hover:border-encre hover:bg-papier-creux",
   nu: "bg-transparent text-encre border border-transparent hover:bg-papier-creux",
+  "plein-clair":
+    "bg-papier text-encre hover:bg-papier/85 border border-papier hover:border-papier/85",
+  "contour-clair":
+    "bg-transparent text-papier border border-papier/45 hover:border-papier hover:bg-papier/10",
 };
 
 const base =
