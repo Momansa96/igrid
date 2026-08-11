@@ -243,6 +243,11 @@ const realisationsSource: RealisationSource[] = [
       "Une marque mère, deux enseignes filles, une seule grammaire visuelle.",
     contexte:
       "Le monogramme a+n devait fonctionner seul et porter deux activités sans se dédoubler : Megastore pour l'électroménager, Villas pour l'immobilier. Le plus doré change de place, le reste ne bouge pas. Décliné sur la façade du magasin, la bâche d'accueil, le totem, la papeterie et jusqu'aux mugs.",
+    // Couverture explicite : sans elle, la tuile montrerait la papeterie, comme
+    // ASIC-GROUP juste au-dessus dans la grille. Deux planches à plat sur fond
+    // crème côte à côte se lisent comme un doublon. La devanture donne le
+    // contraste, et dit une autre facette du même travail.
+    couverture: "/visuels/all-nine-megastore-enseigne.jpg",
     visuels: [
       "/visuels/all-nine-papeterie.jpg",
       "/visuels/all-nine-logo.jpg",

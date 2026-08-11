@@ -46,6 +46,41 @@ function tableau(valeurs: readonly string[]): string {
   return texte(`{${elements.join(",")}}`);
 }
 
+/** Littéral SQL déduit de la valeur. Un `null` s'écrit pareil quel que soit le type. */
+function litteral(valeur: unknown): string {
+  if (valeur === null || valeur === undefined) return "null";
+  if (Array.isArray(valeur)) return tableau(valeur as readonly string[]);
+  if (typeof valeur === "number") return nombre(valeur);
+  if (typeof valeur === "boolean") return valeur ? "true" : "false";
+  return texte(String(valeur));
+}
+
+/** Colonne engendrée par Postgres : la recopier ferait échouer l'insertion. */
+const COLONNES_EXCLUES = new Set(["id"]);
+
+/**
+ * Construit un `insert` dont les COLONNES SONT DÉDUITES DES DONNÉES.
+ *
+ * La version précédente énumérait les colonnes à la main. Elle a silencieusement
+ * perdu `image_url` sur les prestations et `couverture` sur les réalisations :
+ * les champs existaient dans demonstration.ts, le site en mode local les affichait,
+ * et la base ne les a jamais reçus. Une liste blanche recopiée à la main passe
+ * toujours le premier test et perd tout champ ajouté ensuite.
+ *
+ * L'union des clés de toutes les lignes, et non celles de la première : une clé
+ * absente d'un seul enregistrement suffirait sinon à faire disparaître la colonne
+ * pour tous les autres.
+ */
+function inserer(table: string, enregistrements: readonly Record<string, unknown>[]): string {
+  const colonnes = [...new Set(enregistrements.flatMap((e) => Object.keys(e)))].filter(
+    (c) => !COLONNES_EXCLUES.has(c),
+  );
+  const valeurs = enregistrements
+    .map((e) => `  (${colonnes.map((c) => litteral(e[c])).join(", ")})`)
+    .join(",\n");
+  return `insert into ${table} (${colonnes.join(", ")}) values\n${valeurs};`;
+}
+
 const lignes: string[] = [
   "-- FICHIER GÉNÉRÉ — NE PAS ÉDITER À LA MAIN.",
   "-- Source : src/data/demonstration.ts — régénérer avec `pnpm seed:sql`.",
@@ -60,52 +95,15 @@ const lignes: string[] = [
   "delete from prestations;",
   "delete from formations;",
   "",
-  "insert into prestations (slug, titre, resume, description, besoins, prix_min, prix_max, unite_prix, ordre) values",
+  inserer("prestations", prestationsDemo),
+  "",
+  inserer("realisations", realisationsDemo),
+  "",
+  inserer("formations", formationsDemo),
+  "",
+  "commit;",
+  "",
 ];
-
-lignes.push(
-  prestationsDemo
-    .map(
-      (p) =>
-        `  (${texte(p.slug)}, ${texte(p.titre)}, ${texte(p.resume)}, ${texte(p.description)}, ` +
-        `${tableau(p.besoins)}, ${nombre(p.prix_min)}, ${nombre(p.prix_max)}, ${texte(p.unite_prix)}, ${p.ordre})`,
-    )
-    .join(",\n") + ";",
-);
-
-lignes.push(
-  "",
-  "insert into realisations (slug, titre, client, secteur, annee, categorie, besoins, resume, contexte, visuels, ordre) values",
-);
-
-lignes.push(
-  realisationsDemo
-    .map(
-      (r) =>
-        `  (${texte(r.slug)}, ${texte(r.titre)}, ${texte(r.client)}, ${texte(r.secteur)}, ` +
-        `${nombre(r.annee)}, ${texte(r.categorie)}, ${tableau(r.besoins)}, ${texte(r.resume)}, ` +
-        `${texte(r.contexte)}, ${tableau(r.visuels)}, ${r.ordre})`,
-    )
-    .join(",\n") + ";",
-);
-
-lignes.push(
-  "",
-  "insert into formations (slug, titre, niveau, besoins, duree_heures, duree_libelle, prix, resume, prerequis, ordre) values",
-);
-
-lignes.push(
-  formationsDemo
-    .map(
-      (f) =>
-        `  (${texte(f.slug)}, ${texte(f.titre)}, ${texte(f.niveau)}, ${tableau(f.besoins)}, ` +
-        `${nombre(f.duree_heures)}, ${texte(f.duree_libelle)}, ${nombre(f.prix)}, ` +
-        `${texte(f.resume)}, ${texte(f.prerequis)}, ${f.ordre})`,
-    )
-    .join(",\n") + ";",
-);
-
-lignes.push("", "commit;", "");
 
 writeFileSync(destination, lignes.join("\n"), "utf8");
 
