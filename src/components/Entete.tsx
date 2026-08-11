@@ -10,7 +10,6 @@ import { MarqueIgrid } from "@/components/ui/Logo";
 const liens = [
   { href: "/realisations", intitule: "Réalisations" },
   { href: "/formations", intitule: "Formations" },
-  { href: "/articles", intitule: "Articles" },
 ] as const;
 
 export function Entete() {

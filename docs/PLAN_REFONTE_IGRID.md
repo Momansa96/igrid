@@ -136,8 +136,7 @@ Parcours : **besoin → prestations rattachées (avec fourchette de prix) →
 réalisations comparables → devis**.
 
 Arborescence : `/`, `/besoins/[cle]`, `/prestations`, `/prestations/[slug]`,
-`/realisations`, `/realisations/[slug]`, `/formations`, `/articles`,
-`/articles/[slug]`, `/devis`, `/admin/*`.
+`/realisations`, `/realisations/[slug]`, `/formations`, `/devis`, `/admin/*`.
 
 ---
 
@@ -194,7 +193,8 @@ Fichiers : `supabase/migrations/0001_schema_initial.sql`, puis
   septième porte d'entrée du site était un cul-de-sac. La correspondance vit en base
   et non en dur dans la page, pour qu'une formation puisse un jour relever aussi
   d'un autre besoin.
-- `articles`, `temoignages`.
+- `temoignages`. La table `articles` a existé puis été retirée par la migration
+  `0003` — voir §7.
 - `demandes` — réponses du configurateur en `jsonb` : les questions évolueront plus
   vite que le schéma.
 - Le domaine `cle_besoin` rejette une clé inconnue **à l'écriture**. Une clé fausse
@@ -277,10 +277,16 @@ Un secret qui a transité par un canal non sûr se remplace ; il ne se surveille
 Articles rédactionnels, rubrique Deluxe, ressources téléchargeables, multilingue,
 compte visiteur, paiement en ligne. Décrits dans la proposition écrite, pas codés.
 
+Les **articles ont été retirés du modèle** le 2026-08-11 (migration `0003`) : le
+document se contredisait en les rangeant ici tout en les listant « à faire » dans
+son journal. Une rubrique rédactionnelle suppose un éditeur de texte riche dans le
+tableau de bord, donc un CMS maison — le poste le plus cher à écrire *et* à
+maintenir, pour la partie du site qu'IGRID aurait alimentée le moins.
+
 ### Le tableau de bord, et son coût
 
 Ednord a demandé un tableau de bord **complet** (réalisations, prestations,
-formations, articles) plutôt qu'un seul écran. Conséquence assumée : quatre CRUD
+formations, témoignages) plutôt qu'un seul écran. Conséquence assumée : quatre CRUD
 écrits quatre fois consommeraient le week-end entier.
 
 **Parade retenue** : un back-office **piloté par schéma**. Une définition
@@ -433,7 +439,7 @@ existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
 | Formations rattachées aux besoins | **Vérifié** — migration `0002`, rendu contrôlé |
 | `pnpm build` | **Vérifié** — 15 pages, les 7 besoins pré-rendus |
 | Menu mobile | Corrigé — **rendu jamais observé sur un vrai téléphone** |
-| Pages articles | À faire — **et le lien du menu est mort en production** (voir plus bas) |
+| Articles | **Retirés du périmètre** — migration `0003`, liens du menu et du pied de page supprimés |
 | Tableau de bord piloté par schéma | À faire — l'autorisation est prête, l'écran manque |
 | Déploiement Vercel | **En ligne et vérifié** — <https://igrid-phi.vercel.app> |
 
@@ -493,18 +499,14 @@ appliqués, volontairement remis à après la prospection : `"regions": ["dub1"]
 un `vercel.json`, et un `generateStaticParams` sur `/prestations/[slug]` et
 `/realisations/[slug]`, qui sortirait la base du chemin de la requête.
 
-### Défauts connus, non corrigés
+### Défauts corrigés depuis
 
-- **Le lien « Articles » du menu pointe vers `/articles`, qui répond `404`** — en
-  local comme en production, sur mobile comme sur bureau. Un prospect qui clique
-  depuis la navigation principale tombe sur une page d'erreur. À trancher avec la
-  contradiction ci-dessous.
-- **Contradiction dans ce document** : §7 range les articles rédactionnels dans
-  « Dehors, assumé », alors que le tableau de bord doit gérer « les quatre types de
-  contenu », articles compris, et que la table `articles` existe en base. Trois
-  issues possibles — pages publiques dehors mais gestion dedans, tout dehors, tout
-  dedans — et elles ne coûtent pas la même chose. À trancher **avant** d'attaquer le
-  tableau de bord.
+- **Les liens « Articles » répondaient `404`**, dans le menu *et* dans le pied de
+  page, en production comme en local. Un prospect qui cliquait depuis la navigation
+  principale tombait sur une page d'erreur. Retirés avec le reste des articles.
+- **La contradiction de ce document sur les articles** — rangés « dehors, assumé »
+  en §7 mais listés « à faire » dans ce journal — est tranchée du côté du périmètre
+  annoncé.
 
 ### Ce qui n'a toujours jamais tourné
 

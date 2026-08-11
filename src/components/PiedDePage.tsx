@@ -7,7 +7,6 @@ const secondaires = [
   { href: "/realisations", intitule: "Réalisations" },
   { href: "/prestations", intitule: "Prestations" },
   { href: "/formations", intitule: "Formations" },
-  { href: "/articles", intitule: "Articles" },
   { href: "/devis", intitule: "Demander un devis" },
 ] as const;
 

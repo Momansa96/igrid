@@ -4,7 +4,6 @@ import { clientPublic } from "@/services/supabase/serveur";
 import { formationsDemo, prestationsDemo, realisationsDemo } from "@/data/demonstration";
 import type { CleBesoin } from "@/config/besoins";
 import type {
-  Article,
   CategorieRealisation,
   Formation,
   Prestation,
@@ -163,37 +162,6 @@ export async function listerFormations(besoin?: CleBesoin): Promise<Formation[]>
   let requete = clientPublic().from("formations").select("*").order("ordre");
   if (besoin) requete = requete.contains("besoins", [besoin]);
   return lire<Formation>(`formations(besoin=${besoin ?? "tous"})`, requete);
-}
-
-// --- Articles --------------------------------------------------------------
-
-export async function listerArticles(limite?: number): Promise<Article[]> {
-  // Aucun article dans le jeu local : les deux articles du site actuel sont noyés
-  // dans le spam injecté et n'ont pas été repris. La page affiche son état vide.
-  if (modeDemonstrationLocale) return [];
-
-  let requete = clientPublic()
-    .from("articles")
-    .select("*")
-    .order("date_publication", { ascending: false });
-  if (limite) requete = requete.limit(limite);
-  return lire<Article>("articles", requete);
-}
-
-export async function articleParSlug(slug: string): Promise<Article | null> {
-  if (modeDemonstrationLocale) return null;
-
-  const { data, error } = await clientPublic()
-    .from("articles")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (error) {
-    signalerEchec(`article(${slug})`, error);
-    return null;
-  }
-  return data as Article | null;
 }
 
 // --- Témoignages -----------------------------------------------------------

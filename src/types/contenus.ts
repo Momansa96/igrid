@@ -84,17 +84,6 @@ export type Formation = {
   publie: boolean;
 };
 
-export type Article = {
-  id: string;
-  slug: string;
-  titre: string;
-  chapo: string | null;
-  contenu: string;
-  couverture: string | null;
-  date_publication: string;
-  publie: boolean;
-};
-
 export type Temoignage = {
   id: string;
   auteur: string;
