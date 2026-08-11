@@ -54,12 +54,17 @@ export default async function Accueil() {
           </div>
         </div>
 
+        {/* Le titre promet d'être « reconnu avant d'être lu » : le visuel doit donc
+            montrer un objet qui se lit de loin, pas un carré pour réseaux sociaux.
+            Le totem est un sujet VERTICAL dans un cadre paysage — il survit au
+            recadrage 4:5 ci-dessous, là où l'enseigne de toit ou le pick-up y
+            perdraient l'essentiel. */}
         <div className="relative overflow-hidden rounded-xl bg-papier-creux">
           <Image
-            src="/visuels/publish-241.jpg"
-            alt="Kakémonos de campagne conçus par IGRID pour Quoiacheter?"
-            width={1378}
-            height={1378}
+            src="/visuels/asic-group-totem.jpg"
+            alt="Totem d'entrée conçu par IGRID pour ASIC-GROUP, devant leurs locaux"
+            width={2048}
+            height={1331}
             quality={90}
             priority
             sizes="(min-width: 1024px) 42vw, 100vw"
@@ -130,6 +135,53 @@ export default async function Accueil() {
           <GrilleRealisations realisations={realisations} />
         </section>
       )}
+
+      {/* --- Preuve par les clients ------------------------------------------ */}
+      {/*
+        Sans ce bloc, le site montrait du travail sans que rien n'atteste que
+        quelqu'un l'ait commandé : la section témoignages ne s'affiche que si la
+        table en contient, elle est vide, et la note Facebook n'était affichée
+        qu'à l'intérieur — donc nulle part.
+
+        Une image plutôt qu'une table `clients` : une ligne par logo serait une
+        fonctionnalité de tableau de bord à alimenter à la main, exactement ce qui
+        a été écarté pour les articles. Le montage est déjà composé par IGRID et se
+        remplace par un téléversement.
+
+        igrid-clients.jpg est découpé dans le montage d'origine, dont il ne garde
+        que le panneau de logos — sans son titre ni son bandeau dégradé de pied :
+          sips -c 890 950 --cropOffset 800 250 igrid-ils-nous-ont-fait-confiance.jpg
+
+        Son fond mesuré vaut #f2f2f2, soit trois unités de bleu d'écart avec
+        papier-creux : la jointure ne se voit pas. Ne PAS ajouter de
+        mix-blend-multiply pour « fondre » ce fond — il le noircirait à #e5e3df et
+        dessinerait le rectangle qu'on cherchait à masquer.
+      */}
+      <section className="border-y border-trait bg-papier-creux">
+        <div className="cadre py-20 lg:py-28">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <div className="max-w-lg">
+              <p className="etiquette text-encre-tenue">Ils nous ont fait confiance</p>
+              <h2 className="mt-5 text-titre font-semibold text-balance">
+                Des institutions publiques aux commerces de quartier.
+              </h2>
+            </div>
+            <p className="etiquette text-encre-tenue">
+              {site.avis.note} % de recommandations · {site.avis.nombre} avis
+            </p>
+          </div>
+
+          <Image
+            src="/visuels/igrid-clients.jpg"
+            alt="Logos des clients d'IGRID, dont l'ASIN, l'ANIP, le Ministère du Numérique et le CNSR"
+            width={950}
+            height={890}
+            quality={90}
+            sizes="(min-width: 1024px) 80vw, 100vw"
+            className="mx-auto mt-14 h-auto w-full max-w-4xl"
+          />
+        </div>
+      </section>
 
       {/* --- L'abonnement, produit récurrent aujourd'hui invisible ------------ */}
       {abonnement && (
@@ -206,9 +258,10 @@ export default async function Accueil() {
       {temoignages.length > 0 && (
         <section className="border-y border-trait bg-papier-creux">
           <div className="cadre py-20 lg:py-28">
-            <p className="etiquette text-encre-tenue">
-              {site.avis.note} % de recommandations · {site.avis.nombre} avis
-            </p>
+            {/* La note Facebook vit dans le bloc « ils nous ont fait confiance »,
+                qui lui est toujours affiché. La répéter ici la ferait apparaître
+                deux fois le jour où des témoignages seront saisis. */}
+            <p className="etiquette text-encre-tenue">Ce qu&apos;ils en disent</p>
             <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
               {temoignages.slice(0, 3).map((temoignage) => (
                 <blockquote key={temoignage.id}>
