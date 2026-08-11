@@ -11,6 +11,7 @@ import {
   listerRealisations,
   listerTemoignages,
 } from "@/services/contenus";
+import { libellesNiveau } from "@/types/contenus";
 import { formaterAPartirDe, formaterFcfa } from "@/utils/prix";
 
 // Le contenu change quand l'administrateur publie, pas à chaque visite. Une minute
@@ -32,6 +33,13 @@ export default async function Accueil() {
   // demain apparaît sans qu'on touche à cette page. `prestations` arrive déjà
   // triée par `ordre`, donc c'est IGRID qui décide lesquels passent en premier.
   const packs = prestations.filter((p) => p.slug.startsWith("pack-")).slice(0, 3);
+
+  // Le cursus long se reconnaît à son programme détaillé. Le noyer dans la liste
+  // des modules le rendait indiscernable d'une session de vingt heures, alors que
+  // c'est l'offre la plus structurée d'IGRID et celle que leur page Facebook met
+  // le plus en avant.
+  const cursus = formations.find((f) => f.programme !== null);
+  const modules = formations.filter((f) => f.id !== cursus?.id).slice(0, 3);
   const formationLaMoinsChere = formations
     .filter((f) => f.prix !== null)
     .sort((a, b) => (a.prix ?? 0) - (b.prix ?? 0))[0];
@@ -60,17 +68,27 @@ export default async function Accueil() {
           </div>
         </div>
 
-        {/* Le titre promet d'être « reconnu avant d'être lu » : le visuel doit donc
-            montrer un objet qui se lit de loin, pas un carré pour réseaux sociaux.
-            Le totem est un sujet VERTICAL dans un cadre paysage — il survit au
-            recadrage 4:5 ci-dessous, là où l'enseigne de toit ou le pick-up y
-            perdraient l'essentiel. */}
+        {/*
+          Le premier écran ne doit pas céder la vedette à un client. Une
+          SIGNALÉTIQUE est le pire choix possible ici : sa fonction même est de
+          diffuser le nom d'un autre à la taille maximale, et un totem posé là
+          faisait lire « ASIC-GROUP » avant la marque de l'en-tête.
+
+          Ce montage d'étiquettes dit le métier plutôt qu'un client : aucun nom ne
+          s'y lit d'un coup d'œil, et la composition est un motif en RÉPÉTITION —
+          donc indifférente au recadrage 4:5, puisque couper un motif ne le mutile
+          pas, là où une planche de logos ou une papeterie y perdraient leurs
+          éléments de bord.
+
+          Sa vivacité sert le parti pris monochrome : la coquille reste en gris
+          chauds, la couleur vient de l'image.
+        */}
         <div className="relative overflow-hidden rounded-xl bg-papier-creux">
           <Image
-            src="/visuels/asic-group-totem.jpg"
-            alt="Totem d'entrée conçu par IGRID pour ASIC-GROUP, devant leurs locaux"
-            width={2048}
-            height={1331}
+            src="/visuels/coiffure-express-etiquettes.jpg"
+            alt="Planche d'étiquettes de la gamme Coiffure Express, conçue par IGRID"
+            width={1378}
+            height={1378}
             quality={90}
             priority
             sizes="(min-width: 1024px) 42vw, 100vw"
@@ -276,22 +294,46 @@ export default async function Accueil() {
             </BoutonLien>
           </div>
 
-          <ul className="divide-y divide-trait border-y border-trait">
-            {formations.slice(0, 4).map((formation) => (
-              <li key={formation.id}>
-                <Link
-                  href="/formations"
-                  className="flex items-baseline justify-between gap-6 py-5 transition-colors hover:text-encre-douce"
+          <div>
+            {cursus && (
+              <Link
+                href="/formations"
+                className="group block rounded-xl border border-trait bg-papier-creux p-6 transition-colors hover:border-trait-appuye hover:bg-papier md:p-8"
+              >
+                <p className="etiquette text-encre-tenue">
+                  {libellesNiveau[cursus.niveau]}
+                  {cursus.duree_libelle ? ` · ${cursus.duree_libelle}` : ""}
+                </p>
+                <p className="mt-4 text-sous-titre font-medium">{cursus.titre}</p>
+                <p className="mt-3 text-sm text-encre-douce">{cursus.resume}</p>
+                <span
+                  aria-hidden
+                  className="mt-5 inline-block text-encre-tenue transition-transform duration-300 ease-scene group-hover:translate-x-1 group-hover:text-encre"
                 >
-                  <span className="font-medium">{formation.titre}</span>
-                  <span className="etiquette shrink-0 text-encre-tenue">
-                    {formation.duree_libelle ?? ""}
-                    {formation.prix !== null ? ` · ${formaterFcfa(formation.prix)}` : ""}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  →
+                </span>
+              </Link>
+            )}
+
+            {modules.length > 0 && (
+              <ul className="mt-8 divide-y divide-trait border-y border-trait">
+                {modules.map((formation) => (
+                  <li key={formation.id}>
+                    <Link
+                      href="/formations"
+                      className="flex items-baseline justify-between gap-6 py-5 transition-colors hover:text-encre-douce"
+                    >
+                      <span className="font-medium">{formation.titre}</span>
+                      <span className="etiquette shrink-0 text-encre-tenue">
+                        {formation.duree_libelle ?? ""}
+                        {formation.prix !== null ? ` · ${formaterFcfa(formation.prix)}` : ""}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       )}
 
