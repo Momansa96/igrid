@@ -31,6 +31,14 @@ export function CarteFormation({
         </p>
         <Titre className="mt-3 text-sous-titre font-medium">{formation.titre}</Titre>
         <p className="mt-2 text-sm text-encre-douce">{formation.resume}</p>
+        {/* Le programme distingue un cursus d'un module : il n'était affiché nulle
+            part, si bien que la formation longue se lisait comme une session de
+            vingt heures. C'est sa présence, et non une catégorie en base, qui
+            décide du traitement — renseigner un programme suffit à promouvoir une
+            formation. */}
+        {formation.programme && (
+          <p className="mt-4 text-sm text-encre-douce">{formation.programme}</p>
+        )}
         {formation.prerequis && (
           <p className="mt-3 text-sm text-encre-tenue">Prérequis : {formation.prerequis}</p>
         )}
