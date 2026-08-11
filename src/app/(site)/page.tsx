@@ -3,6 +3,7 @@ import Link from "next/link";
 import { besoins } from "@/config/besoins";
 import { site } from "@/config/site";
 import { BoutonLien } from "@/components/ui/Bouton";
+import { CartePrestation } from "@/components/CartePrestation";
 import { GrilleRealisations } from "@/components/CarteRealisation";
 import {
   listerFormations,
@@ -26,6 +27,11 @@ export default async function Accueil() {
   ]);
 
   const abonnement = prestations.find((p) => p.slug === "abonnement-mensuel");
+
+  // Sélection par préfixe de slug plutôt que par liste de slugs : un pack ajouté
+  // demain apparaît sans qu'on touche à cette page. `prestations` arrive déjà
+  // triée par `ordre`, donc c'est IGRID qui décide lesquels passent en premier.
+  const packs = prestations.filter((p) => p.slug.startsWith("pack-")).slice(0, 3);
   const formationLaMoinsChere = formations
     .filter((f) => f.prix !== null)
     .sort((a, b) => (a.prix ?? 0) - (b.prix ?? 0))[0];
@@ -217,6 +223,32 @@ export default async function Accueil() {
         </section>
       )}
 
+      {/* --- Packs ----------------------------------------------------------- */}
+      {/* Sans ce bloc, aucun montant n'apparaissait avant /prestations, sauf celui
+          de l'abonnement. Un visiteur qui ne sait pas s'il est dans ses moyens
+          referme l'onglet plutôt que de demander un devis. */}
+      {packs.length > 0 && (
+        <section className="cadre py-20 lg:py-28">
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-lg">
+              <p className="etiquette text-encre-tenue">Packs</p>
+              <h2 className="mt-5 text-titre font-semibold text-balance">
+                Un contenu annoncé, un budget annoncé.
+              </h2>
+            </div>
+            <BoutonLien href="/prestations" ton="contour">
+              Toutes les prestations
+            </BoutonLien>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {packs.map((pack) => (
+              <CartePrestation key={pack.id} prestation={pack} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* --- Formations ------------------------------------------------------ */}
       {formations.length > 0 && (
         <section className="cadre grid gap-10 py-20 lg:grid-cols-[1fr_1.2fr] lg:py-28">
@@ -225,10 +257,19 @@ export default async function Accueil() {
             <h2 className="mt-5 text-titre font-semibold text-balance">
               Ou apprenez à le faire vous-même.
             </h2>
+            {/* Décrit la FORME de l'offre — un cursus long, des modules courts —
+                plutôt que les intitulés du moment. Nommer Photoshop rendait la
+                phrase fausse le jour où la formation longue est arrivée.
+
+                Le montant ouvre sa propre phrase : la version précédente insérait
+                « À partir de X F » en cours de phrase via toLowerCase(), ce qui
+                minusculait aussi le F du FCFA — « à partir de 70 000 f ». */}
             <p className="mt-5 max-w-md text-encre-douce">
+              Un cursus long pour partir de zéro, des modules courts pour se
+              perfectionner, à Cotonou.
               {formationLaMoinsChere
-                ? `Photoshop et créativité appliquée, à Cotonou, ${formaterAPartirDe(formationLaMoinsChere.prix).toLowerCase()}.`
-                : "Photoshop et créativité appliquée, à Cotonou."}
+                ? ` ${formaterAPartirDe(formationLaMoinsChere.prix)}.`
+                : ""}
             </p>
             <BoutonLien href="/formations" ton="contour" className="mt-8">
               Voir les sessions
