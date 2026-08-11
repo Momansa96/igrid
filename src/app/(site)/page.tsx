@@ -46,59 +46,84 @@ export default async function Accueil() {
 
   return (
     <>
-      {/* --- Ouverture ------------------------------------------------------ */}
-      <section className="cadre grid items-end gap-12 pt-12 pb-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-20">
-        <div>
-          <p className="etiquette text-encre-tenue">
+      {/* --- Ouverture, en couverture ---------------------------------------- */}
+      {/*
+        Couverture : le titre et sa description sont posés SUR l'image, qui occupe
+        toute la largeur.
+
+        Le visuel est une pièce d'IGRID, pas une commande — c'est le seul du fonds
+        qui ne porte aucun nom de client. Un travail de signalétique en ouverture
+        faisait lire le nom d'un autre avant la marque de l'en-tête ; ici, la seule
+        signature possible est celle du site.
+
+        igrid-memes-droits-large.jpg est découpé dans le montage d'origine pour
+        retirer la bande « Mêmes droits, même combat » incrustée en pied, qui aurait
+        donné deux titres sans rapport sur le même écran. Ce recadrage n'est possible
+        qu'en paysage : en 4:5, garder les deux personnages imposait de garder la
+        bande.
+          sips -c 950 1378 --cropOffset 200 0 igrid-memes-droits.jpg
+
+        `bg-encre` sur la section n'est pas décoratif : sans lui, une image qui ne se
+        charge pas laisserait du texte papier sur le fond papier du site, donc un
+        premier écran vide.
+      */}
+      <section className="relative isolate overflow-hidden bg-encre">
+        <Image
+          src="/visuels/igrid-memes-droits-large.jpg"
+          alt="Deux femmes assises sur un symbole de l'infini, visuel conçu et signé par IGRID"
+          fill
+          quality={90}
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover"
+        />
+        {/*
+          Voile à 65 %, valeur MESURÉE et non choisie à l'œil : sur l'image nue, 8,3 %
+          des pixels tombent sous le rapport de contraste 4,5:1 exigé pour du texte —
+          la peau et les bijoux dorés de la figure de gauche descendent jusqu'à 1:1.
+          À 55 % il reste 0,03 % de pixels non conformes, à 65 % plus aucun, et le
+          pire rapport remonte à 5,8:1. Cette marge est ce qui autorise le texte
+          secondaire en opacité réduite ci-dessous. Ne pas éclaircir sans remesurer.
+        */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-encre/65" />
+
+        {/*
+          Section haute, texte aligné en bas — et ce n'est pas un effet de style.
+
+          `object-cover` recadre l'image pour remplir la boîte : plus la section est
+          BASSE, plus l'image est rognée en hauteur, au point de faire disparaître
+          l'infini qui est tout le propos du visuel. Une section haute en montre
+          davantage.
+
+          Le texte en bas règle l'autre défaut : posé en haut, le titre venait
+          exactement sur le visage de la figure de gauche. En bas, il croise des
+          zones calmes.
+        */}
+        <div className="cadre flex min-h-[34rem] flex-col justify-end py-16 lg:min-h-[85vh] lg:py-24">
+          <p className="etiquette text-papier/90">
             {site.baseline} — {site.ville}
           </p>
-          <h1 className="mt-8 text-affiche font-semibold text-balance">
+          <h1 className="mt-8 max-w-3xl text-affiche font-semibold text-balance text-papier">
             Ce que vous vendez mérite d&apos;être reconnu avant d&apos;être lu.
           </h1>
           {/* L'école appartient à cette phrase : c'est le seul endroit du site qui
               dise ce qu'est IGRID, et elle l'omettait. Le site décrivait une agence
               qui fait accessoirement des formations, alors qu'IGRID revendique cinq
               ans à former des créatifs et une marque dédiée. */}
-          <p className="mt-8 max-w-lg text-sous-titre text-encre-douce">
+          <p className="mt-8 max-w-xl text-sous-titre text-papier/90">
             Identité, affichage, packaging, supports imprimés, interfaces. Et une école
             pour qui veut apprendre à le faire. Dites-nous ce qu&apos;il vous manque —
             nous vous montrons ce que nous avons déjà fait pour quelqu&apos;un qui était
             à votre place.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <BoutonLien href="/devis">Dites-nous ce qu&apos;il vous manque</BoutonLien>
-            <BoutonLien href="/realisations" ton="contour">
+            <BoutonLien href="/devis" ton="plein-clair">
+              Dites-nous ce qu&apos;il vous manque
+            </BoutonLien>
+            <BoutonLien href="/realisations" ton="contour-clair">
               Voir les réalisations
             </BoutonLien>
           </div>
-        </div>
-
-        {/*
-          Le premier écran ne doit pas céder la vedette à un client. Une
-          SIGNALÉTIQUE est le pire choix possible ici : sa fonction même est de
-          diffuser le nom d'un autre à la taille maximale, et un totem posé là
-          faisait lire « ASIC-GROUP » avant la marque de l'en-tête.
-
-          Ce montage d'étiquettes dit le métier plutôt qu'un client : aucun nom ne
-          s'y lit d'un coup d'œil, et la composition est un motif en RÉPÉTITION —
-          donc indifférente au recadrage 4:5, puisque couper un motif ne le mutile
-          pas, là où une planche de logos ou une papeterie y perdraient leurs
-          éléments de bord.
-
-          Sa vivacité sert le parti pris monochrome : la coquille reste en gris
-          chauds, la couleur vient de l'image.
-        */}
-        <div className="relative overflow-hidden rounded-xl bg-papier-creux">
-          <Image
-            src="/visuels/coiffure-express-etiquettes.jpg"
-            alt="Planche d'étiquettes de la gamme Coiffure Express, conçue par IGRID"
-            width={1378}
-            height={1378}
-            quality={90}
-            priority
-            sizes="(min-width: 1024px) 42vw, 100vw"
-            className="h-auto w-full lg:aspect-4/5 lg:object-cover"
-          />
         </div>
       </section>
 
@@ -235,8 +260,8 @@ export default async function Accueil() {
                 )}
                 <BoutonLien
                   href={`/prestations/${abonnement.slug}`}
-                  ton="nu"
-                  className="mt-6 bg-papier text-encre hover:bg-papier/85"
+                  ton="plein-clair"
+                  className="mt-6"
                 >
                   Ce que comprend l&apos;abonnement
                 </BoutonLien>
