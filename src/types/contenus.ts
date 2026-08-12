@@ -108,6 +108,20 @@ export type Demande = {
 };
 
 /**
+ * Une demande telle que le tableau de bord la relit.
+ *
+ * Distincte de `Demande`, qui décrit ce qu'un visiteur dépose : les trois colonnes
+ * ajoutées ici sont posées par Postgres, jamais par le formulaire public. Les
+ * confondre en un seul type ferait croire que le configurateur peut écrire
+ * `traitee`, alors que la policy d'écriture publique ne couvre que l'insertion.
+ */
+export type DemandeEnregistree = Demande & {
+  id: string;
+  traitee: boolean;
+  cree_le: string;
+};
+
+/**
  * La couverture est dérivée plutôt que dupliquée : une réalisation dont la
  * couverture n'est pas renseignée montre son premier visuel. La contrainte SQL
  * garantit qu'il y en a toujours au moins un.
