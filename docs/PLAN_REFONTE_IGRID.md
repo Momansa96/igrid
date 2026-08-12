@@ -331,10 +331,15 @@ Les 22 ont été inspectées une par une. Archive complète conservée dans
 - `app_promo_design.jpg`, `apps_promo_community_management.jpg`,
   `pack_design_application_design.jpg` — interfaces de 2016-2017, dépassées.
 
-**Ce qui manque, et qui décide de la qualité de la démonstration** : leur travail
-récent — All Nine / C+N, Pack Visibilité+ — n'existe que sur Facebook et Instagram.
-Une vingtaine de visuels à enregistrer à la main. C'est le seul poste qu'un outil ne
-peut pas traiter, et c'est celui qui fera la différence.
+**Ce qui manquait, et qui décidait de la qualité de la démonstration** — leur travail
+récent n'existait que sur Facebook et Instagram. C'était le seul poste qu'un outil ne
+pouvait pas traiter.
+
+**Levé le 2026-08-10** (`780b17f`). `public/visuels/` porte aujourd'hui **70 fichiers**,
+et le catalogue passe de 8 à **17 réalisations** : ASIC-GROUP, All Nine Plus et ses
+deux enseignes, Coiffure Express, Akpe Optik, Johora Pastries, Matanti, Sunshine,
+Xpress Delivery, Offre 10 Go, en plus des 8 tirées de la médiathèque WordPress. Le
+plafond de qualité de la démonstration n'est donc plus fixé par les images.
 
 **Aucun témoignage n'est inséré.** La page Facebook annonce 6 avis à 100 %, mais
 leur texte n'est pas accessible. Fabriquer une citation attribuée à une entreprise
@@ -350,9 +355,9 @@ Personne d'autre ne peut les traiter. Depuis le mode démonstration locale (§5.
 **le site vitrine n'est plus bloqué** : il tourne sur `localhost:3000` sans
 configuration. Ce qui suit reste nécessaire pour aller plus loin.
 
-1. **Enregistrer une vingtaine de visuels récents** depuis la page Facebook d'IGRID
-   — All Nine / C+N, Pack Visibilité+. **C'est le poste le plus déterminant** : le
-   plafond de qualité de la démonstration est fixé par les images, pas par le code.
+1. ~~**Enregistrer une vingtaine de visuels récents** depuis la page Facebook.~~
+   **Fait le 2026-08-10** — 70 visuels, 17 réalisations, voir §8. C'était le poste le
+   plus déterminant ; il est derrière nous.
 2. ~~**Créer le projet Supabase.**~~ **Fait le 2026-08-09** — projet `eu-west-1`,
    schéma, seed et compte administrateur en place, procédure consignée en §6.2.
    Reste à **réinitialiser le mot de passe de la base** : celui d'origine a transité
@@ -410,15 +415,16 @@ expliquer d'abord ce que c'est.
 | Ego d'une agence jugée sur son propre terrain | Ne jamais dire « c'est moche ». Dire « ça ne vend pas votre travail ». Coquille neutre, jugée sur la structure et la vitesse, pas sur le goût. |
 | Le web ne leur rapporte rien et ils s'en fichent | Relier le site à de l'argent : abonnement récurrent, formations remplies sans commercial, crédibilité pour viser plus gros. |
 | Retour de l'objection WordPress | Tableau de bord couvrant tout leur quotidien ; code livré ; démonstration du coût d'un WordPress non maintenu. |
-| Visuels récents indisponibles à temps | La maquette tient debout avec les 12 visuels retenus, mais son plafond de qualité est fixé par les images. Priorité absolue à la récupération Facebook. |
+| ~~Visuels récents indisponibles à temps~~ | **Écarté le 2026-08-10** — 70 visuels récupérés, 17 réalisations. Le plafond de qualité n'est plus fixé par les images. |
 | Maquette indexée sous leur nom avant accord | `robots: noindex` **vérifié sur le site en ligne** ; lien non communiqué publiquement. |
-| Projet Supabase suspendu au moment de la démonstration | Le palier gratuit suspend un projet après **7 jours sans requête**. Une démo qui dort deux semaines casse précisément quand le dirigeant clique. Une visite hebdomadaire suffit. |
+| Projet Supabase suspendu au moment de la démonstration | Le palier gratuit suspend un projet après **7 jours sans requête**. Une démo qui dort deux semaines casse précisément quand le dirigeant clique. Une visite hebdomadaire suffit. **Horloge active** : dernière activité constatée en base le 2026-08-09. |
+| Échéance dépassée | La maquette était visée pour le **dimanche 9 août 2026**. Le site est en ligne depuis le 10 et le catalogue est complet, mais la prise de contact du §10 n'est pas consignée comme faite. Plus l'écart grandit, plus le risque de suspension ci-dessus se réalise avant la démonstration. |
 
 ---
 
 ## 12. Journal d'avancement
 
-Mis à jour le 2026-08-10, après la mise en ligne sur Vercel.
+Mis à jour le 2026-08-12, après la revue de l'accueil rendu.
 
 Trois états, et la distinction est volontaire : *écrit* veut dire que le code
 existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
@@ -426,22 +432,24 @@ existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
 | Étape | État |
 |---|---|
 | Reconnaissance du site et de la page Facebook | Vérifié |
-| Récupération, inspection et tri des 22 visuels | Vérifié — 12 retenus, 10 écartés |
+| Tri des 22 visuels de la médiathèque WordPress | Vérifié — 12 retenus, 10 écartés |
+| Récupération des visuels récents sur Facebook | **Vérifié** — 70 fichiers, 17 réalisations |
 | Squelette Next.js 16 / React 19 / Tailwind 4 | Vérifié |
 | Système de design monochrome, en-tête, pied de page | Vérifié |
-| Page d'accueil | **Vérifié — rendu réel contrôlé** |
-| Parcours `/besoins/[cle]` → prestation → réalisations | **Vérifié** |
-| Index et fiche réalisation, filtrage par catégorie | **Vérifié** |
-| Page formations | **Vérifié** |
+| Page d'accueil | **Refondue les 11 et 12 août** — rendu déployé observé jusqu'à `d22f26f`, correctifs postérieurs non observés |
+| Parcours `/besoins/[cle]` → prestation → réalisations | Vérifié |
+| Index et fiche réalisation, filtrage par catégorie | Vérifié |
+| Page formations | Vérifié |
 | Configurateur de devis, 4 étapes | Écrit — Postgres accepte l'insertion en `anon`, **le formulaire lui-même reste non éprouvé** |
-| Jeu de démonstration + génération du seed SQL | Vérifié (`pnpm seed:sql`) |
-| Schéma Supabase et sécurité au niveau ligne | **Vérifié en base réelle** |
-| Formations rattachées aux besoins | **Vérifié** — migration `0002`, rendu contrôlé |
-| `pnpm build` | **Vérifié** — 15 pages, les 7 besoins pré-rendus |
+| Jeu de démonstration + génération du seed SQL | Vérifié — 17 réalisations, 13 prestations, 5 formations |
+| Schéma Supabase et sécurité au niveau ligne | Vérifié en base réelle |
+| Formations rattachées aux besoins | Vérifié — migration `0002` |
+| `pnpm build` | **Vérifié le 2026-08-12 — 17 pages** |
 | Menu mobile | Corrigé — **rendu jamais observé sur un vrai téléphone** |
-| Articles | **Retirés du périmètre** — migration `0003`, liens du menu et du pied de page supprimés |
-| Tableau de bord piloté par schéma | À faire — l'autorisation est prête, l'écran manque |
-| Déploiement Vercel | **En ligne et vérifié** — <https://igrid-phi.vercel.app> |
+| Articles | Retirés du périmètre — migration `0003` |
+| Contraste des étiquettes | **Corrigé et mesuré** — rendu non observé |
+| Tableau de bord piloté par schéma | **À faire — aucun fichier sous `src/app`**, seule l'autorisation en base est prête |
+| Déploiement Vercel | En ligne — <https://igrid-phi.vercel.app> |
 
 ### Ce qui a été réellement contrôlé
 
@@ -499,6 +507,68 @@ appliqués, volontairement remis à après la prospection : `"regions": ["dub1"]
 un `vercel.json`, et un `generateStaticParams` sur `/prestations/[slug]` et
 `/realisations/[slug]`, qui sortirait la base du chemin de la requête.
 
+**Toujours pas appliqués au 2026-08-12**, et vérifiés comme tels : pas de
+`vercel.json` dans le dépôt, et `generateStaticParams` n'existe que sur
+`/besoins/[cle]` — le build marque bien `/prestations/[slug]` et
+`/realisations/[slug]` en dynamique. Ces mesures datent par ailleurs d'avant le
+versement des 70 visuels : elles ne disent plus rien du poids réel des pages.
+
+### Le contenu, du 10 au 12 août 2026
+
+Le site est passé d'une maquette à un catalogue. Vingt-huit commits, dont l'essentiel
+ne touche pas au code mais à ce que le site raconte :
+
+- **17 réalisations** au lieu de 8, tirées des visuels Facebook (§8) ;
+- **13 prestations**, les packs d'IGRID rejoignant les tarifs relevés sur l'ancien
+  site : Écho 1, Écho 2, On l'allume, Pro, Calendriers et goodies, Visibilité+ ;
+- **5 formations**, dont le cursus long Gradient et le cours du soir certifié, qui
+  n'existaient nulle part sur l'ancien site ;
+- **un mur de clients** — 4 institutions nommées séparément des 45 entreprises, parce
+  que le titre de la section les oppose et qu'une section doit prouver ce qu'elle
+  annonce ;
+- l'accueil réécrit : couverture pleine largeur, école nommée dans la phrase qui dit
+  ce qu'est IGRID, prix des packs annoncés avant `/prestations`.
+
+Le seed SQL a été régénéré le même jour que `demonstration.ts` — les deux ne
+divergent pas, et le contenu ci-dessus est bien celui servi en production.
+
+### Revue de l'accueil rendu — 2026-08-12
+
+Revue de l'accueil déployé, menée sur capture pleine page desktop puis vérifiée dans
+le code. Sept points relevés, quatre corrigés (`511bcec`) :
+
+- **les étiquettes étaient sous le seuil AA.** `#8c877e` à 11 px donnait 3,39:1 sur
+  papier et 3,11:1 sur papier-creux, là où le texte de cette taille en exige 4,5.
+  48 usages : tous les sur-titres de section, les sigles, les catégories et années
+  des réalisations. Corrigé au jeton — `#706c65`, soit 4,96:1 et 4,55:1 ;
+- **l'appel final était à l'échelle du titre de couverture**, donnant deux points
+  culminants à la page. Ramené à `text-titre`, comme tous les autres h2 ;
+- **sa respiration décrochait** aussi de celle des autres sections ;
+- **la grille de réalisations préchargeait des tuiles hors écran** sur ses cinq
+  points d'appel, dont quatre la placent loin sous la ligne de flottaison. Le
+  préchargement devient une décision de l'appelant.
+
+Trois hypothèses de cette revue ont été **démenties par le code** et sont consignées
+pour qu'on ne les reprenne pas : le système de boutons existe bien
+(`ui/Bouton.tsx`), le voile du héro à 65 % avait été mesuré et non choisi à l'œil, et
+le pavé de noms clients est conforme en contraste — son défaut est de densité.
+
+Restent ouverts, connus et non traités :
+
+- **l'ordre de lecture de la grille.** Le multi-colonnes remplit la colonne 1 avant la
+  2 : la première ligne visible n'est pas 1-2-3. Y remédier imposerait de figer un
+  ratio d'image — ce que le portfolio refuse —, du JavaScript, ou un balisage dupliqué
+  par point de rupture. Arbitrage consigné dans `CarteRealisation.tsx` ;
+- **un commentaire faux dans `Entete.tsx`**, qui décrit un en-tête posé en
+  transparence sur le héro alors qu'il est `sticky` dans le flux et ne s'y superpose
+  jamais ;
+- **le décalage de mise en page des tuiles non carrées** : `width`/`height` figés à
+  1200 × 1200 avec `h-auto`, donc un carré réservé puis remplacé au chargement ;
+- **une erreur ESLint préexistante**, `Entete.tsx:33`, `react-hooks/set-state-in-effect` ;
+- **la composition des deux zones tarifaires.** L'abonnement et les packs se suivent
+  sans que rien n'exprime leur relation : le visiteur ne sait pas si l'abonnement est
+  un quatrième pack. C'est une décision de contenu, à prendre avec IGRID.
+
 ### Défauts corrigés depuis
 
 - **Les liens « Articles » répondaient `404`**, dans le menu *et* dans le pied de
@@ -510,10 +580,20 @@ un `vercel.json`, et un `generateStaticParams` sur `/prestations/[slug]` et
 
 ### Ce qui n'a toujours jamais tourné
 
+- **Le tableau de bord n'existe pas.** Pas un fichier sous `src/app` : les seules
+  routes du dépôt sont celles du site vitrine. Seule l'autorisation en base est
+  prête. C'est le dernier poste de « §7 dedans » non commencé, et c'est lui qui porte
+  la réponse à l'objection WordPress (§5) — sans écran, l'argument « le tableau de
+  bord couvre 100 % de votre quotidien » ne se démontre pas.
 - **L'envoi du formulaire `/devis`.** Postgres accepte l'insertion en `anon`, mais
   `enregistrerDemande` n'a jamais été appelée depuis l'écran. L'accusé de réception
   qui conditionne l'affichage du succès reste donc non éprouvé, et c'est la fonction
   de conversion du site.
+- **Les correctifs du 2026-08-12 dans un navigateur.** Les quatre corrections de
+  `511bcec` reposent sur la lecture du code et le calcul des rapports de contraste,
+  pas sur une observation. Le passage de l'appel final à `text-titre` touche à la
+  composition et mérite un œil. Le déploiement de ce commit n'a pas non plus été
+  vérifié dans les journaux de Vercel.
 - **Le rendu mobile, à l'œil.** Un défaut y a été trouvé et corrigé — le panneau du
   menu, en `fixed`, était contenu par l'en-tête à cause de son `backdrop-filter`, ce
   qui lui donnait une hauteur calculée nulle : le menu s'ouvrait vide alors que ses
