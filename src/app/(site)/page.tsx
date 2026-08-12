@@ -437,8 +437,14 @@ export default async function Accueil() {
       )}
 
       {/* --- Appel final ----------------------------------------------------- */}
-      <section className="cadre py-24 text-center lg:py-32">
-        <h2 className="mx-auto max-w-3xl text-affiche font-semibold text-balance">
+      {/* Même respiration que les autres sections, et `text-titre` comme tous les
+          autres h2 : `text-affiche` monte jusqu'à 7rem et n'appartient qu'au h1 de
+          la couverture — les pages intérieures ouvrent d'ailleurs en `text-titre`.
+          Posé ici, il donnait à la page deux points culminants, et l'appel final
+          concurrençait l'ouverture au lieu de la conclure. L'emphase vient du
+          centrage et du bouton plein, seuls de leur espèce sur la page. */}
+      <section className="cadre py-20 text-center lg:py-28">
+        <h2 className="mx-auto max-w-3xl text-titre font-semibold text-balance">
           Décrivez votre besoin en quatre questions.
         </h2>
         <p className="mx-auto mt-6 max-w-lg text-encre-douce">
