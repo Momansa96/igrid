@@ -12,7 +12,7 @@ import {
   listerTemoignages,
 } from "@/services/contenus";
 import { libellesNiveau } from "@/types/contenus";
-import { formaterAPartirDe, formaterFcfa } from "@/utils/prix";
+import { formaterFcfa } from "@/utils/prix";
 
 // Le contenu change quand l'administrateur publie, pas à chaque visite. Une minute
 // de fraîcheur évite de taper Supabase à chaque chargement tout en donnant à IGRID
@@ -39,10 +39,20 @@ export default async function Accueil() {
   // c'est l'offre la plus structurée d'IGRID et celle que leur page Facebook met
   // le plus en avant.
   const cursus = formations.find((f) => f.programme !== null);
-  const modules = formations.filter((f) => f.id !== cursus?.id).slice(0, 3);
-  const formationLaMoinsChere = formations
-    .filter((f) => f.prix !== null)
-    .sort((a, b) => (a.prix ?? 0) - (b.prix ?? 0))[0];
+  const horsCursus = formations.filter((f) => f.id !== cursus?.id);
+  const modules = horsCursus.slice(0, 3);
+
+  // Le montant ne chiffre que les modules courts, et il se calcule sur eux seuls :
+  // ni Gradient ni le cours du soir n'ont de prix publié, si bien qu'un minimum
+  // pris sur l'ensemble des formations revenait toujours à un module. La phrase
+  // annonçait alors le tarif d'une session de vingt heures juste après avoir parlé
+  // de huit mois d'école — un candidat pouvait arriver en croyant le cursus à ce
+  // prix. Le jour où le cursus sera tarifé, ce calcul ne le confondra pas avec un
+  // module. Sur `horsCursus` et non sur `modules`, qui n'en montre que trois.
+  const prixModuleLePlusBas = horsCursus
+    .map((f) => f.prix)
+    .filter((prix) => prix !== null)
+    .sort((a, b) => a - b)[0];
 
   return (
     <>
@@ -312,14 +322,16 @@ export default async function Accueil() {
                 plutôt que les intitulés du moment. Nommer Photoshop rendait la
                 phrase fausse le jour où la formation longue est arrivée.
 
-                Le montant ouvre sa propre phrase : la version précédente insérait
-                « À partir de X F » en cours de phrase via toLowerCase(), ce qui
-                minusculait aussi le F du FCFA — « à partir de 70 000 f ». */}
+                Le montant nomme ce qu'il chiffre. « À partir de 70 000 F » posé
+                après « un cursus long » laissait attribuer au cursus le prix d'un
+                module. Il ouvre sa propre phrase pour une seconde raison : inséré
+                en cours de phrase via toLowerCase(), il minusculait aussi le F du
+                FCFA — « à partir de 70 000 f ». */}
             <p className="mt-5 max-w-md text-encre-douce">
               Un cursus long pour partir de zéro, des modules courts pour se
               perfectionner, à Cotonou.
-              {formationLaMoinsChere
-                ? ` ${formaterAPartirDe(formationLaMoinsChere.prix)}.`
+              {prixModuleLePlusBas !== undefined
+                ? ` Les modules démarrent à ${formaterFcfa(prixModuleLePlusBas)}.`
                 : ""}
             </p>
             <BoutonLien href="/formations" ton="contour" className="mt-8">

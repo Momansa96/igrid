@@ -34,8 +34,3 @@ export function formaterFourchette(
   const valeur = min ?? max;
   return valeur === null ? "Sur devis" : `${formaterFcfa(valeur)}${suffixe}`;
 }
-
-/** « À partir de 40 000 F », employé sur les cartes où la place manque. */
-export function formaterAPartirDe(min: number | null): string {
-  return min === null ? "Sur devis" : `À partir de ${formaterFcfa(min)}`;
-}
