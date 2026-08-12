@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { besoins } from "@/config/besoins";
 import { site } from "@/config/site";
 import { BoutonLien } from "@/components/ui/Bouton";
 import { CartePrestation } from "@/components/CartePrestation";
+import { IndexBesoins } from "@/components/IndexBesoins";
 import { GrilleRealisations } from "@/components/CarteRealisation";
 import {
   listerFormations,
@@ -150,34 +150,7 @@ export default async function Accueil() {
             </p>
           </div>
 
-          <ul className="mt-14 border-t border-trait-appuye">
-            {besoins.map((besoin, index) => (
-              <li key={besoin.cle}>
-                <Link
-                  href={`/besoins/${besoin.cle}`}
-                  className="group flex items-baseline gap-5 border-b border-trait-appuye py-6 transition-colors hover:bg-papier md:gap-10 md:py-7"
-                >
-                  <span className="etiquette shrink-0 text-encre-tenue">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-sous-titre font-medium">
-                      {besoin.intitule}
-                    </span>
-                    <span className="mt-1 block text-sm text-encre-douce">
-                      {besoin.exemples.join(" · ")}
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden
-                    className="shrink-0 text-encre-tenue transition-transform duration-300 ease-scene group-hover:translate-x-1 group-hover:text-encre"
-                  >
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <IndexBesoins />
         </div>
       </section>
 
