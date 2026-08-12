@@ -50,9 +50,12 @@ export default async function PageRealisations(props: PageProps<"/realisations">
         </nav>
       </EnTetePage>
 
+      {/* Seule grille du site qui ouvre sa page : ailleurs elle vient après une
+          couverture ou en bas d'une fiche, hors de l'écran initial, et rien n'y
+          mérite d'être préchargé. */}
       <section className="cadre pb-24">
         {realisations.length > 0 ? (
-          <GrilleRealisations realisations={realisations} />
+          <GrilleRealisations realisations={realisations} premiereVisible />
         ) : (
           <p className="max-w-lg text-encre-douce">
             Aucune réalisation publiée dans cette catégorie pour le moment.
