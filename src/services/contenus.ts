@@ -18,6 +18,13 @@ import type {
  * Le filtre `publie` n'est pas répété ici : la sécurité au niveau ligne l'applique
  * déjà côté base. Le dupliquer donnerait l'illusion que c'est le code qui protège,
  * et laisserait croire qu'on peut le retirer sans conséquence.
+ *
+ * **Chaque tri se termine par `cree_le`, et ce n'est pas un ornement.** `ordre` vaut
+ * zéro par défaut, et rien n'oblige à le renseigner : six témoignages saisis d'affilée
+ * portent donc tous la même valeur. Sur des ex æquo, Postgres ne promet aucun ordre —
+ * il peut différer d'une requête à l'autre. Une page qui n'affiche qu'une partie de la
+ * liste montrait alors des entrées différentes à chaque revalidation, sans qu'aucun
+ * contenu ait changé. Le cas s'est produit dès la première saisie réelle.
  */
 
 const supabaseConfigure = Boolean(
@@ -72,7 +79,11 @@ export async function listerPrestations(besoin?: CleBesoin): Promise<Prestation[
       .sort((a, z) => a.ordre - z.ordre);
   }
 
-  let requete = clientPublic().from("prestations").select("*").order("ordre");
+  let requete = clientPublic()
+    .from("prestations")
+    .select("*")
+    .order("ordre")
+    .order("cree_le");
   // `contains` sur un tableau Postgres : c'est cet appel que sert l'index GIN.
   if (besoin) requete = requete.contains("besoins", [besoin]);
   return lire<Prestation>(`prestations(besoin=${besoin ?? "tous"})`, requete);
@@ -120,7 +131,8 @@ export async function listerRealisations(
     .from("realisations")
     .select("*")
     .order("ordre", { ascending: false })
-    .order("annee", { ascending: false, nullsFirst: false });
+    .order("annee", { ascending: false, nullsFirst: false })
+    .order("cree_le");
 
   if (options.besoin) requete = requete.contains("besoins", [options.besoin]);
   if (options.categorie) requete = requete.eq("categorie", options.categorie);
@@ -189,7 +201,11 @@ export async function listerFormations(besoin?: CleBesoin): Promise<Formation[]>
       .sort((a, z) => a.ordre - z.ordre);
   }
 
-  let requete = clientPublic().from("formations").select("*").order("ordre");
+  let requete = clientPublic()
+    .from("formations")
+    .select("*")
+    .order("ordre")
+    .order("cree_le");
   if (besoin) requete = requete.contains("besoins", [besoin]);
   return lire<Formation>(`formations(besoin=${besoin ?? "tous"})`, requete);
 }
@@ -203,6 +219,6 @@ export async function listerTemoignages(): Promise<Temoignage[]> {
 
   return lire<Temoignage>(
     "temoignages",
-    clientPublic().from("temoignages").select("*").order("ordre"),
+    clientPublic().from("temoignages").select("*").order("ordre").order("cree_le"),
   );
 }

@@ -421,11 +421,37 @@ export default async function Accueil() {
                 qui lui est toujours affiché. La répéter ici la ferait apparaître
                 deux fois le jour où des témoignages seront saisis. */}
             <p className="etiquette text-encre-tenue">Ce qu&apos;ils en disent</p>
-            <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-              {temoignages.slice(0, 3).map((temoignage) => (
-                <blockquote key={temoignage.id}>
+            {/*
+              Six et non trois. Ce n'est pas qu'une question de remplissage : les avis
+              n'ont pas d'ordre saisi — ils partent tous à zéro —, si bien qu'en n'en
+              montrant qu'une partie, c'est Postgres qui choisissait lesquels, et son
+              choix pouvait changer d'une revalidation à l'autre. Tout montrer supprime
+              l'arbitraire, et six recommandations pèsent plus lourd que trois.
+
+              La rangée se complète par multiples de trois : à sept avis saisis, il
+              faudra remonter ce nombre plutôt que laisser un septième seul sur sa ligne.
+            */}
+            {/*
+              `flex flex-col` avec un pied en `mt-auto` : les citations n'ont pas la
+              même longueur — de vingt-huit à cent trente signes —, et un pied qui suit
+              le flux tombait donc à trois hauteurs différentes sur une même rangée. Les
+              cellules d'une grille s'étirent déjà à la hauteur de la plus haute ; il
+              suffit de pousser le pied au bas de cette hauteur pour que toutes les
+              signatures s'alignent.
+
+              Le filet supérieur donne à la rangée la structure qui lui manquait : trois
+              blocs de texte flottant sur un aplat se lisaient comme trois fragments,
+              pas comme un ensemble. Même trait que les listes d'institutions et de
+              modules ailleurs sur la page.
+            */}
+            <div className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+              {temoignages.slice(0, 6).map((temoignage) => (
+                <blockquote
+                  key={temoignage.id}
+                  className="flex flex-col border-t border-trait-appuye pt-6"
+                >
                   <p className="text-sous-titre text-balance">« {temoignage.texte} »</p>
-                  <footer className="mt-5 text-sm text-encre-douce">
+                  <footer className="mt-auto pt-6 text-sm text-encre-douce">
                     {temoignage.auteur}
                     {temoignage.entreprise ? ` — ${temoignage.entreprise}` : ""}
                   </footer>
