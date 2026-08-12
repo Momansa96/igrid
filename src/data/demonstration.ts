@@ -513,6 +513,22 @@ const formationsSource: FormationSource[] = [
     ordre: 1,
   },
   {
+    slug: "spanic-cours-du-soir",
+    titre: "Cours du soir — formation certifiée",
+    niveau: "debutant",
+    besoins: b("monter-en-competence"),
+    duree_heures: null,
+    duree_libelle: "3 mois",
+    // Non publié par IGRID, donc « Sur devis » — jamais de montant approché.
+    prix: null,
+    resume:
+      "Devenir graphiste sans quitter son emploi : les cours se tiennent le soir.",
+    programme:
+      "Maîtriser les bases du design, créer des logos et des identités visuelles, concevoir des visuels d'impact pour les réseaux sociaux. Horaires adaptés, apprentissage progressif, zéro théorie inutile. Ouverte aux collégiens, étudiants et professionnels, à Dèkoungbé, rue de l'Église Catholique.",
+    prerequis: "Aucun. Elle s'adresse aux débutants comme aux autodidactes.",
+    ordre: 2,
+  },
+  {
     slug: "photoshop-debutant",
     titre: "Photoshop — niveau débutant",
     niveau: "debutant",
@@ -522,7 +538,7 @@ const formationsSource: FormationSource[] = [
     prix: 70000,
     resume: "Prendre en main l'outil et produire seul ses premiers visuels propres.",
     prerequis: "Aucun. Un ordinateur portable est recommandé.",
-    ordre: 2,
+    ordre: 3,
   },
   {
     slug: "photoshop-avance",
@@ -534,7 +550,7 @@ const formationsSource: FormationSource[] = [
     prix: 70000,
     resume: "Détourage, retouche, composition, préparation de fichiers pour l'impression.",
     prerequis: "Maîtriser les bases de l'interface et des calques.",
-    ordre: 3,
+    ordre: 4,
   },
   {
     slug: "creativite-avancee",
@@ -547,7 +563,7 @@ const formationsSource: FormationSource[] = [
     resume:
       "Passer de l'exécution à la conception : trouver l'idée avant d'ouvrir le logiciel.",
     prerequis: "Pratique régulière d'un outil de création graphique.",
-    ordre: 4,
+    ordre: 5,
   },
 ];
 

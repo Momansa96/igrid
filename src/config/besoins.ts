@@ -67,7 +67,12 @@ export const besoins: readonly Besoin[] = [
     cle: "monter-en-competence",
     intitule: "Je veux apprendre à le faire moi-même",
     precision: "Vous préférez internaliser plutôt que sous-traiter.",
-    exemples: ["Photoshop débutant", "Photoshop avancé", "Créativité avancée"],
+    exemples: [
+      "Cursus de huit mois",
+      "Cours du soir certifiés",
+      "Photoshop débutant",
+      "Photoshop avancé",
+    ],
   },
 ] as const;
 
