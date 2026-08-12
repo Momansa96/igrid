@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DemandeReinitialisation } from "@/components/admin/DemandeReinitialisation";
 import { FormulaireConnexion } from "@/components/admin/FormulaireConnexion";
 import { MarqueIgrid } from "@/components/ui/Logo";
 import { destinationSure } from "@/utils/admin-navigation";
@@ -25,6 +26,7 @@ export default async function PageConnexion(props: PageProps<"/admin/connexion">
         </p>
 
         <FormulaireConnexion suite={destination} />
+        <DemandeReinitialisation />
       </div>
     </main>
   );
