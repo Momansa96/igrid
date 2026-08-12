@@ -325,6 +325,23 @@ export default async function Accueil() {
             <BoutonLien href="/formations" ton="contour" className="mt-8">
               Voir les sessions
             </BoutonLien>
+
+            {/* Seule section du site qui n'avait aucune illustration, et dont la
+                colonne se vidait sous le bouton. Ce visuel-ci plutôt qu'un autre du
+                lot Spanic : il ne porte aucune date — les autres annoncent une
+                rentrée déjà passée — et le texte qu'il contient reste vrai,
+                formation certifiée, trois mois, publics accueillis. */}
+            <div className="mt-10 overflow-hidden rounded-xl bg-papier-creux">
+              <Image
+                src="/visuels/spanic-formation-certifiee.jpg"
+                alt="Élève de Spanic en polo de l'école — formation certifiée de trois mois"
+                width={1377}
+                height={1377}
+                quality={90}
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="h-auto w-full"
+              />
+            </div>
           </div>
 
           <div>
