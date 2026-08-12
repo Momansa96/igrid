@@ -448,7 +448,8 @@ existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
 | Menu mobile | Corrigé — **rendu jamais observé sur un vrai téléphone** |
 | Articles | Retirés du périmètre — migration `0003` |
 | Contraste des étiquettes | **Corrigé et mesuré** — rendu non observé |
-| Tableau de bord piloté par schéma | **À faire — aucun fichier sous `src/app`**, seule l'autorisation en base est prête |
+| Tableau de bord piloté par schéma | **Livré** — connexion, lectures et publication vérifiées en base réelle |
+| Réinitialisation du mot de passe | Écrit — **cycle du courriel jamais parcouru** |
 | Déploiement Vercel | En ligne — <https://igrid-phi.vercel.app> |
 
 ### Ce qui a été réellement contrôlé
@@ -578,13 +579,53 @@ Restent ouverts, connus et non traités :
   en §7 mais listés « à faire » dans ce journal — est tranchée du côté du périmètre
   annoncé.
 
+### Le tableau de bord — livré et éprouvé le 2026-08-12
+
+Back-office piloté par schéma, conforme à la parade annoncée en §7 : une définition
+déclarative par type de contenu dans `src/config/schemas-admin.ts`, dont découlent les
+listes, les formulaires, la conversion vers la base et l'envoi de visuels.
+
+Ce qui empêche cette approche d'être le piège de la liste blanche — un champ ajouté en
+base que le formulaire ignorerait en silence — tient en trois contrôles, tous à la
+compilation : le schéma doit couvrir **toutes** les clés du type moins `id`, et les
+deux `switch` qui traduisent un champ, vers la base puis vers l'écran, se terminent sur
+une affectation à `never`.
+
+`src/proxy.ts` a été écrit au passage. Le fichier était **annoncé par un commentaire de
+`services/supabase/serveur.ts` sans exister** : sans lui, un jeton expiré n'était jamais
+renouvelé et l'administrateur se serait retrouvé déconnecté au bout d'une heure.
+
+**Vérifié en le faisant tourner**, sur la base réelle :
+
+- connexion complète ; l'écran « compte sans droit d'écriture » a joué son rôle au
+  premier essai, le compte n'étant pas encore inscrit dans `administrateurs` ;
+- `est_administrateur()` exposée en RPC et rendant `true` — le risque de `grant`
+  manquant, envisagé, ne s'est pas matérialisé ;
+- vue d'ensemble, liste et fiche rendues, sans une erreur au journal ;
+- **une écriture réelle** : dépublication puis republication d'une réalisation,
+  `modifie_le` passé à 16:15:48 UTC et compte public descendu à 16 puis remonté à 17 ;
+- garde du proxy sur les cinq routes, mémorisation de la cible, et rejet des
+  redirections ouvertes — `https://ailleurs`, `//ailleurs`, `/\ailleurs` et un chemin
+  hors `/admin` retombent tous sur l'accueil du tableau de bord.
+
+**Un défaut trouvé en relisant le journal, et corrigé** : les compteurs de la vue
+d'ensemble rendaient `0` quand le comptage échouait. Un comptage interrompu affichait
+donc « 0 » sur un catalogue de dix-sept réalisations, ce qui invitait à le ressaisir.
+Ils rendent désormais `null`, affiché « — ».
+
+**Ce qui reste à régler hors du dépôt** : la *Site URL* du projet Supabase pointe sur
+`localhost`, et les origines de redirection ne sont pas déclarées. En l'état, un
+courriel de récupération demandé depuis la production enverra IGRID sur sa propre
+machine — c'est ce qui a fait échouer la première tentative.
+
 ### Ce qui n'a toujours jamais tourné
 
-- **Le tableau de bord n'existe pas.** Pas un fichier sous `src/app` : les seules
-  routes du dépôt sont celles du site vitrine. Seule l'autorisation en base est
-  prête. C'est le dernier poste de « §7 dedans » non commencé, et c'est lui qui porte
-  la réponse à l'objection WordPress (§5) — sans écran, l'argument « le tableau de
-  bord couvre 100 % de votre quotidien » ne se démontre pas.
+- **Les écritures du tableau de bord autres que la publication.** La création, la
+  modification par le formulaire complet, la suppression et l'envoi d'un visuel dans
+  le bucket n'ont jamais été exécutés. La création est le cas le plus exigeant : elle
+  éprouve d'un coup l'insertion, la dérivation de l'adresse depuis le titre, et le
+  refus de la base lorsqu'aucun visuel n'est joint.
+- **Le cycle du courriel de réinitialisation**, qui dépend du réglage d'URL ci-dessus.
 - **L'envoi du formulaire `/devis`.** Postgres accepte l'insertion en `anon`, mais
   `enregistrerDemande` n'a jamais été appelée depuis l'écran. L'accusé de réception
   qui conditionne l'affichage du succès reste donc non éprouvé, et c'est la fonction
