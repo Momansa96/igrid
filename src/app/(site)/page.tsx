@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { cleClient, entreprisesHorsBase, institutions } from "@/config/clients";
 import { site } from "@/config/site";
 import { BoutonLien } from "@/components/ui/Bouton";
 import { CartePrestation } from "@/components/CartePrestation";
 import { IndexBesoins } from "@/components/IndexBesoins";
 import { GrilleRealisations } from "@/components/CarteRealisation";
 import {
+  listerClients,
   listerFormations,
   listerPrestations,
   listerRealisations,
@@ -20,12 +22,27 @@ import { formaterFcfa } from "@/utils/prix";
 export const revalidate = 60;
 
 export default async function Accueil() {
-  const [realisations, temoignages, prestations, formations] = await Promise.all([
-    listerRealisations({ limite: 6 }),
-    listerTemoignages(),
-    listerPrestations(),
-    listerFormations(),
+  const [realisations, temoignages, prestations, formations, clientsEnBase] =
+    await Promise.all([
+      listerRealisations({ limite: 6 }),
+      listerTemoignages(),
+      listerPrestations(),
+      listerFormations(),
+      listerClients(),
+    ]);
+
+  // Le mur de clients réunit deux sources : ceux dont une réalisation est publiée,
+  // et ceux relevés sur le montage de logos d'IGRID. Le rapprochement se fait ici
+  // et non à la main dans la configuration — recopier la base, c'est se condamner
+  // à nommer deux fois le client dont on publiera un travail demain.
+  const dejaNommes = new Set([
+    ...clientsEnBase.map(cleClient),
+    ...institutions.flatMap((i) => [cleClient(i.nom), ...(i.sigle ? [cleClient(i.sigle)] : [])]),
   ]);
+  const entreprises = [
+    ...clientsEnBase,
+    ...entreprisesHorsBase.filter((nom) => !dejaNommes.has(cleClient(nom))),
+  ].sort((a, z) => a.localeCompare(z, "fr"));
 
   const abonnement = prestations.find((p) => p.slug === "abonnement-mensuel");
 
@@ -180,43 +197,67 @@ export default async function Accueil() {
         table en contient, elle est vide, et la note Facebook n'était affichée
         qu'à l'intérieur — donc nulle part.
 
-        Une image plutôt qu'une table `clients` : une ligne par logo serait une
-        fonctionnalité de tableau de bord à alimenter à la main, exactement ce qui
-        a été écarté pour les articles. Le montage est déjà composé par IGRID et se
-        remplace par un téléversement.
+        Le montage de logos et les noms se répondent : l'image donne la couleur et la
+        reconnaissance immédiate, les noms donnent la lisibilité, l'indexation et les
+        onze clients absents du montage.
 
-        igrid-clients.jpg est découpé dans le montage d'origine, dont il ne garde
-        que le panneau de logos — sans son titre ni son bandeau dégradé de pied :
-          sips -c 890 950 --cropOffset 800 250 igrid-ils-nous-ont-fait-confiance.jpg
+        L'image est dans la colonne de gauche et non en pleine largeur, et ce n'est
+        pas qu'une question de composition. Le fichier source fait 950 px : étalé sur
+        896 px il était agrandi 1,9 fois sur un écran retina, d'où le flou. Dans cette
+        colonne il s'affiche autour de 500 px, soit 1 000 px en retina — l'agrandissement
+        tombe à 1,06. Élargir cette colonne, c'est ramener le flou.
 
-        Son fond mesuré vaut #f2f2f2, soit trois unités de bleu d'écart avec
-        papier-creux : la jointure ne se voit pas. Ne PAS ajouter de
-        mix-blend-multiply pour « fondre » ce fond — il le noircirait à #e5e3df et
-        dessinerait le rectangle qu'on cherchait à masquer.
+        Le titre oppose les institutions aux commerces : la section le prouve en les
+        séparant réellement, au lieu de les mêler dans un même bloc.
       */}
       <section className="border-y border-trait bg-papier-creux">
-        <div className="cadre py-20 lg:py-28">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-            <div className="max-w-lg">
-              <p className="etiquette text-encre-tenue">Ils nous ont fait confiance</p>
-              <h2 className="mt-5 text-titre font-semibold text-balance">
-                Des institutions publiques aux commerces de quartier.
-              </h2>
-            </div>
-            <p className="etiquette text-encre-tenue">
-              {site.avis.note} % de recommandations · {site.avis.nombre} avis
+        <div className="cadre grid gap-14 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:py-28">
+          <div>
+            <p className="etiquette text-encre-tenue">Ils nous ont fait confiance</p>
+            <h2 className="mt-5 text-titre font-semibold text-balance">
+              Des institutions publiques aux commerces de quartier.
+            </h2>
+            <p className="mt-6 max-w-md text-encre-douce">
+              {institutions.length + entreprises.length} marques, dont quatre agences
+              et ministères de la République du Bénin. Le même studio dessine
+              l&apos;identité d&apos;une administration et l&apos;enseigne d&apos;un
+              magasin d&apos;électroménager.
             </p>
+            {/* `sizes` décrit la largeur réelle du rendu, pas la largeur du fichier :
+                annoncer 80vw comme avant faisait demander au navigateur la plus grande
+                variante disponible pour un emplacement deux fois plus étroit. */}
+            <Image
+              src="/visuels/igrid-clients.jpg"
+              alt="Montage des logos des clients d'IGRID"
+              width={950}
+              height={890}
+              quality={90}
+              sizes="(min-width: 1024px) 32rem, 100vw"
+              className="mt-10 h-auto w-full rounded-xl"
+            />
           </div>
 
-          <Image
-            src="/visuels/igrid-clients.jpg"
-            alt="Logos des clients d'IGRID, dont l'ASIN, l'ANIP, le Ministère du Numérique et le CNSR"
-            width={950}
-            height={890}
-            quality={90}
-            sizes="(min-width: 1024px) 80vw, 100vw"
-            className="mx-auto mt-14 h-auto w-full max-w-4xl"
-          />
+          <div>
+            <p className="etiquette text-encre-tenue">Institutions et administrations</p>
+            {/* Colonne de sigles à largeur fixe : sans elle, la ligne dépourvue de
+                sigle — le Ministère — désaligne les trois autres noms. */}
+            <ul className="mt-6 border-t border-trait-appuye">
+              {institutions.map((institution) => (
+                <li
+                  key={institution.nom}
+                  className="grid grid-cols-[3.5rem_1fr] items-baseline gap-3 border-b border-trait-appuye py-4"
+                >
+                  <span className="etiquette text-encre-tenue">{institution.sigle ?? ""}</span>
+                  <span>{institution.nom}</span>
+                </li>
+              ))}
+            </ul>
+
+            <p className="etiquette mt-12 text-encre-tenue">Entreprises et commerces</p>
+            <p className="mt-6 leading-loose text-encre-douce">
+              {entreprises.join(" · ")}
+            </p>
+          </div>
         </div>
       </section>
 

@@ -3,6 +3,7 @@ import "server-only";
 import { clientPublic } from "@/services/supabase/serveur";
 import { formationsDemo, prestationsDemo, realisationsDemo } from "@/data/demonstration";
 import type { CleBesoin } from "@/config/besoins";
+import { cleClient } from "@/config/clients";
 import type {
   CategorieRealisation,
   Formation,
@@ -148,6 +149,35 @@ export async function realisationParSlug(slug: string): Promise<Realisation | nu
     return null;
   }
   return data as Realisation | null;
+}
+
+/**
+ * Les clients pour lesquels une réalisation est publiée, dédoublonnés et triés.
+ *
+ * Requête dédiée plutôt que réutilisation de `listerRealisations` : la page
+ * d'accueil n'en affiche que six, et un mur de clients bâti sur ces six-là aurait
+ * discrètement omis les onze autres. Seule la colonne `client` est demandée — c'est
+ * la seule dont ce mur a besoin.
+ */
+export async function listerClients(): Promise<string[]> {
+  const brut = modeDemonstrationLocale
+    ? realisationsDemo.map((r) => ({ client: r.client }))
+    : await lire<{ client: string | null }>(
+        "clients",
+        clientPublic().from("realisations").select("client"),
+      );
+
+  const vus = new Map<string, string>();
+  for (const { client } of brut) {
+    const nom = client?.trim();
+    if (!nom) continue;
+    // Premier orthographe rencontrée conservée : deux graphies du même client ne
+    // doivent produire qu'une entrée, sans quoi le mur le nomme deux fois.
+    const cle = cleClient(nom);
+    if (!vus.has(cle)) vus.set(cle, nom);
+  }
+
+  return [...vus.values()].sort((a, z) => a.localeCompare(z, "fr"));
 }
 
 // --- Formations ------------------------------------------------------------
