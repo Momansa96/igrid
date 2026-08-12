@@ -56,19 +56,42 @@ export function CarteRealisation({
  * Grille en colonnes de type maçonnerie. `columns` plutôt que `grid` : c'est la
  * seule mise en page CSS qui accepte des hauteurs libres sans laisser de trous, et
  * elle ne demande aucun JavaScript.
+ *
+ * Conséquence assumée : le multi-colonnes remplit la colonne 1 de haut en bas avant
+ * d'entamer la 2. Sur trois colonnes, la première LIGNE visible n'est donc pas
+ * 1-2-3 mais le premier élément de chaque colonne, et le découpage dépend des
+ * hauteurs d'images, que le navigateur équilibre lui-même. L'ordre défini dans
+ * l'admin se lit en colonnes, pas en lignes. Y remédier demanderait soit de figer un
+ * ratio — ce que la tuile refuse plus haut, et pour une bonne raison —, soit de
+ * répartir les colonnes en JavaScript, soit de dupliquer le balisage par point de
+ * rupture. Aucun ne vaut son prix ici, mais le savoir évite de croire l'ordre trahi
+ * par accident.
  */
 export function GrilleRealisations({
   realisations,
   className = "",
+  premiereVisible = false,
 }: {
   realisations: Realisation[];
   className?: string;
+  /**
+   * Vrai quand la grille ouvre la page, donc que sa première tuile est dans l'écran
+   * initial. Le préchargement se limite à celle-là : c'est la seule dont la position
+   * soit connue d'avance — en haut de la colonne 1. Les têtes des colonnes 2 et 3
+   * dépendent de l'équilibrage du navigateur, et les préchargeaient auparavant à
+   * l'aveugle par `index < 3`, ce qui poussait en priorité une tuile souvent située
+   * sous la ligne de flottaison pendant qu'une tuile réellement visible attendait.
+   */
+  premiereVisible?: boolean;
 }) {
   return (
     <div className={`columns-1 gap-6 sm:columns-2 lg:columns-3 ${className}`}>
       {realisations.map((realisation, index) => (
         <div key={realisation.id} className="mb-6">
-          <CarteRealisation realisation={realisation} priorite={index < 3} />
+          <CarteRealisation
+            realisation={realisation}
+            priorite={premiereVisible && index === 0}
+          />
         </div>
       ))}
     </div>

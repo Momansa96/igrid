@@ -20,7 +20,13 @@
   --color-papier-creux: #f1efeb;
   --color-encre: #0e0e0d;
   --color-encre-douce: #56534c;
-  --color-encre-tenue: #8c877e;
+  /* Assez sombre pour rester conforme sous sa taille d'usage : `encre-tenue` ne sert
+     qu'aux étiquettes, rendues à 11 px, donc soumises au seuil AA de 4,5:1 et non à
+     celui des grands textes. La valeur précédente (#8c877e) tombait à 3,39:1 sur
+     papier et 3,11:1 sur papier-creux. Celle-ci donne 4,96:1 et 4,55:1 en conservant
+     la même teinte chaude. Ne pas l'éclaircir : le fond le plus sombre des deux,
+     papier-creux, ne laisse que 0,05 de marge. */
+  --color-encre-tenue: #706c65;
   --color-trait: #e2ded7;
   --color-trait-appuye: #cbc5bb;
   --color-accent: #0e0e0d;
