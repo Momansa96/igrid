@@ -60,18 +60,27 @@ function valeurInitiale(champ: Champ, nom: string, ligne: Valeurs | null): unkno
 export function FormulaireContenu({
   schema,
   ligne,
+  valeursParDefaut,
 }: {
   schema: Schema;
   ligne: (Valeurs & { id: string }) | null;
+  /**
+   * Valeurs calculées côté serveur pour une création — aujourd'hui le seul ordre.
+   * Ignorées sur une fiche existante : elles écraseraient ce qui est déjà en base.
+   */
+  valeursParDefaut?: Record<string, unknown>;
 }) {
   const [etat, action, enCours] = useActionState(enregistrerContenu, REPOS);
 
   const [valeurs, setValeurs] = useState<Valeurs>(() =>
     Object.fromEntries(
-      Object.entries(schema.champs).map(([nom, champ]) => [
-        nom,
-        valeurInitiale(champ, nom, ligne),
-      ]),
+      Object.entries(schema.champs).map(([nom, champ]) => {
+        const calculee = !ligne ? valeursParDefaut?.[nom] : undefined;
+        return [
+          nom,
+          calculee !== undefined ? calculee : valeurInitiale(champ, nom, ligne),
+        ];
+      }),
     ),
   );
 

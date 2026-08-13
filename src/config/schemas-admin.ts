@@ -105,8 +105,10 @@ const optionsBesoins = Object.fromEntries(
  * héritée des tris du site : les réalisations descendent, tout le reste monte. Le
  * dire dans le formulaire évite à IGRID de découvrir l'inversion en publiant.
  */
-const AIDE_ORDRE_CROISSANT = "Plus le nombre est petit, plus l'entrée remonte.";
-const AIDE_ORDRE_DECROISSANT = "Plus le nombre est grand, plus l'entrée remonte.";
+const AIDE_ORDRE_CROISSANT =
+  "Plus le nombre est petit, plus l'entrée remonte. La valeur proposée à la création la place en tête ; modifiez-la pour la ranger ailleurs.";
+const AIDE_ORDRE_DECROISSANT =
+  "Plus le nombre est grand, plus l'entrée remonte. La valeur proposée à la création la place en tête ; modifiez-la pour la ranger ailleurs.";
 
 const AIDE_PUBLIE =
   "Décoché, le contenu reste visible ici mais disparaît entièrement du site public.";

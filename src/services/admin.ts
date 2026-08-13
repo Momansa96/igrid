@@ -111,6 +111,52 @@ export async function ligneParId(schema: Schema, id: string): Promise<Ligne | nu
  * qui en contient dix-sept, et aurait pu en ressaisir. Un chiffre faux est pire qu'un
  * chiffre absent : il ne se remet pas en question.
  */
+/** Écart entre deux entrées : laisse la place d'en glisser une sans tout renuméroter. */
+const PAS_ORDRE = 5;
+
+/**
+ * Valeur d'ordre à proposer pour une nouvelle entrée, de façon qu'elle s'affiche
+ * **en premier**.
+ *
+ * Une seule intention, deux calculs, parce que les tables ne se trient pas dans le
+ * même sens : les réalisations descendent — la tête est le plus grand ordre — tandis
+ * que prestations, formations et témoignages montent — la tête est le plus petit. On
+ * lit donc l'entrée actuellement en tête, puis on la dépasse du bon côté.
+ *
+ * Un ordre négatif est parfaitement valide : la colonne est un `integer` sans
+ * contrainte de signe. Sur une table qui monte, les ajouts successifs descendent donc
+ * sous zéro, et c'est voulu — l'alternative serait de renuméroter toute la table à
+ * chaque ajout.
+ *
+ * Sans ce calcul, une entrée créée reprenait le défaut de la colonne, zéro, et se
+ * retrouvait sous les dix-sept réalisations du seed qui vont de 65 à 200 : invisible
+ * sur l'accueil, dernière de l'index. Le texte d'aide disait bien dans quel sens
+ * l'ordre se lit, mais rien n'indiquait la plage en usage — et elle n'est pas
+ * devinable depuis le formulaire.
+ */
+export async function prochainOrdre(schema: Schema): Promise<number> {
+  const supabase = await clientAvecSession();
+  const { data, error } = await supabase
+    .from(schema.table)
+    .select(schema.tri.colonne)
+    // Même sens que l'affichage : la première ligne rendue est celle qu'il faut
+    // dépasser. Inverser ce booléen renverrait la queue de liste et enverrait chaque
+    // nouveauté se cacher tout en bas — exactement le défaut qu'on corrige ici.
+    .order(schema.tri.colonne, { ascending: schema.tri.ascendant })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    signaler(`prochain-ordre(${schema.cle})`, error.message);
+    return 0;
+  }
+
+  const enTete = (data as Record<string, unknown> | null)?.[schema.tri.colonne];
+  if (typeof enTete !== "number") return 0;
+
+  return schema.tri.ascendant ? enTete - PAS_ORDRE : enTete + PAS_ORDRE;
+}
+
 export type Compteur = {
   schema: Schema;
   total: number | null;

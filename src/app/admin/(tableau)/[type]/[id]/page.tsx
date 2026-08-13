@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { schemaParCle } from "@/config/schemas-admin";
-import { ligneParId } from "@/services/admin";
+import { ligneParId, prochainOrdre } from "@/services/admin";
 import { FormulaireContenu } from "@/components/admin/FormulaireContenu";
 import { BoutonSuppression } from "@/components/admin/ActionsContenu";
 
@@ -26,7 +26,12 @@ export default async function FicheContenu(props: PageProps<"/admin/[type]/[id]"
   if (!schema) notFound();
 
   const creation = id === NOUVEAU;
-  const ligne = creation ? null : await ligneParId(schema, id);
+  // L'ordre proposé se calcule ici et non dans le formulaire : il demande une lecture
+  // de la table, que seul le serveur peut faire avant d'afficher quoi que ce soit.
+  const [ligne, ordreSuggere] = await Promise.all([
+    creation ? null : ligneParId(schema, id),
+    creation ? prochainOrdre(schema) : 0,
+  ]);
 
   // Une fiche demandée sur un identifiant absent est un 404, jamais un formulaire
   // vide : sans ça, on croirait modifier un contenu et on en créerait un second.
@@ -51,6 +56,7 @@ export default async function FicheContenu(props: PageProps<"/admin/[type]/[id]"
         <FormulaireContenu
           schema={schema}
           ligne={ligne as (Record<string, unknown> & { id: string }) | null}
+          valeursParDefaut={{ [schema.tri.colonne]: String(ordreSuggere) }}
         />
 
         {ligne && (
