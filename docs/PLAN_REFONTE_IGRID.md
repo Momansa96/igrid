@@ -440,7 +440,7 @@ existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
 | Parcours `/besoins/[cle]` → prestation → réalisations | Vérifié |
 | Index et fiche réalisation, filtrage par catégorie | Vérifié |
 | Page formations | Vérifié |
-| Configurateur de devis, 4 étapes | Écrit — Postgres accepte l'insertion en `anon`, **le formulaire lui-même reste non éprouvé** |
+| Configurateur de devis, 4 étapes | **Vérifié le 2026-08-13** — demande déposée depuis l'écran et relue dans le tableau de bord |
 | Jeu de démonstration + génération du seed SQL | Vérifié — 17 réalisations, 13 prestations, 5 formations |
 | Schéma Supabase et sécurité au niveau ligne | Vérifié en base réelle |
 | Formations rattachées aux besoins | Vérifié — migration `0002` |
@@ -618,23 +618,39 @@ Ils rendent désormais `null`, affiché « — ».
 courriel de récupération demandé depuis la production enverra IGRID sur sa propre
 machine — c'est ce qui a fait échouer la première tentative.
 
+### La conversion, éprouvée de bout en bout — 2026-08-13
+
+Une demande a été déposée depuis l'écran `/devis`, puis relue dans `/admin/demandes`.
+Le trajet complet a donc tourné : configurateur, action serveur, insertion en rôle
+`anon` sous la policy de dépôt, accusé de réception conditionnant l'écran de succès,
+et relecture par le seul compte qui en a le droit.
+
+C'était la dernière ligne inscrite ici depuis le 10 août, et la plus lourde : le site
+peut vendre.
+
+Deux manques relevés à cette occasion, et qu'aucun essai ne réglera :
+
+- **personne n'est prévenu.** La demande attend dans le tableau de bord qu'on aille la
+  regarder. Ni courriel, ni notification — une demande déposée un vendredi soir peut
+  dormir tout le week-end ;
+- **rien ne limite les envois.** La policy autorise l'insertion à tout visiteur, ce qui
+  est nécessaire, mais rien n'empêche d'en poster mille. Acceptable sur une maquette de
+  prospection ; à reprendre le jour où IGRID recevra du spam.
+
 ### Ce qui n'a toujours jamais tourné
 
-- **Les écritures du tableau de bord autres que la publication.** La création, la
-  modification par le formulaire complet, la suppression et l'envoi d'un visuel dans
-  le bucket n'ont jamais été exécutés. La création est le cas le plus exigeant : elle
-  éprouve d'un coup l'insertion, la dérivation de l'adresse depuis le titre, et le
-  refus de la base lorsqu'aucun visuel n'est joint.
+- **La modification et la suppression depuis le tableau de bord.** La création et
+  l'envoi de visuel, eux, sont éprouvés depuis le 2026-08-12 : une réalisation
+  enregistrée avec son visuel dans le bucket, dont l'URL publique répond.
 - **Le cycle du courriel de réinitialisation**, qui dépend du réglage d'URL ci-dessus.
-- **L'envoi du formulaire `/devis`.** Postgres accepte l'insertion en `anon`, mais
-  `enregistrerDemande` n'a jamais été appelée depuis l'écran. L'accusé de réception
-  qui conditionne l'affichage du succès reste donc non éprouvé, et c'est la fonction
-  de conversion du site.
-- **Les correctifs du 2026-08-12 dans un navigateur.** Les quatre corrections de
-  `511bcec` reposent sur la lecture du code et le calcul des rapports de contraste,
-  pas sur une observation. Le passage de l'appel final à `text-titre` touche à la
-  composition et mérite un œil. Le déploiement de ce commit n'a pas non plus été
-  vérifié dans les journaux de Vercel.
+- **La branche croissante du calcul d'ordre proposé.** Le cas décroissant a été observé
+  — 205 sur une nouvelle réalisation. La valeur négative attendue pour une prestation,
+  une formation ou un témoignage n'a jamais été vue à l'écran.
+- **Les correctifs de contraste et d'échelle du 2026-08-12**, à l'œil. L'alignement des
+  témoignages, lui, a bien été confirmé sur le rendu, et le déploiement Vercel est
+  vérifié — `/admin` répond en production et les témoignages y sont en ligne. Mais le
+  passage de l'appel final à `text-titre` touche à la composition et n'a jamais été
+  regardé par quelqu'un.
 - **Le rendu mobile, à l'œil.** Un défaut y a été trouvé et corrigé — le panneau du
   menu, en `fixed`, était contenu par l'en-tête à cause de son `backdrop-filter`, ce
   qui lui donnait une hauteur calculée nulle : le menu s'ouvrait vide alors que ses
