@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { couvertureDe, libellesCategorie, type Realisation } from "@/types/contenus";
+import { dimensionsDe } from "@/utils/visuels";
 
 /**
  * Tuile de réalisation.
@@ -18,6 +19,12 @@ export function CarteRealisation({
   /** Vrai pour les tuiles visibles sans défilement, afin de ne pas retarder le LCP. */
   priorite?: boolean;
 }) {
+  const couverture = couvertureDe(realisation);
+  // Dimensions réelles et non 1200 × 1200 : c'est ce couple qui fixe la place réservée
+  // avant le chargement. Un carré annoncé pour une image en paysage faisait sauter la
+  // tuile à l'affichage, et décalait tout ce qui la suivait dans sa colonne.
+  const { largeur, hauteur } = dimensionsDe(couverture);
+
   return (
     <Link
       href={`/realisations/${realisation.slug}`}
@@ -25,10 +32,10 @@ export function CarteRealisation({
     >
       <div className="relative overflow-hidden rounded-lg bg-papier-creux">
         <Image
-          src={couvertureDe(realisation)}
+          src={couverture}
           alt={realisation.titre}
-          width={1200}
-          height={1200}
+          width={largeur}
+          height={hauteur}
           quality={90}
           priority={priorite}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

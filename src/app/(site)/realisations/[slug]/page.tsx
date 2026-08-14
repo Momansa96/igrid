@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { dimensionsDe } from "@/utils/visuels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { besoinParCle } from "@/config/besoins";
@@ -78,21 +79,27 @@ export default async function PageRealisation(props: PageProps<"/realisations/[s
       {/* Un visuel par ligne, en pleine largeur de gouttière. Une réalisation peut
           en avoir un seul comme en avoir douze : c'est l'empilement vertical, et
           non une grille figée, qui absorbe les deux cas sans trou. */}
+      {/* Les dimensions réelles comptent doublement ici : une fiche peut empiler douze
+          visuels, et un carré annoncé à tort décale non pas une tuile mais toute la
+          suite de la page à chaque image chargée. */}
       <div className="cadre space-y-6 pb-16">
-        {realisation.visuels.map((visuel, index) => (
-          <div key={visuel} className="overflow-hidden rounded-xl bg-papier-creux">
-            <Image
-              src={visuel}
-              alt={`${realisation.titre} — visuel ${index + 1}`}
-              width={1600}
-              height={1600}
-              quality={90}
-              priority={index === 0}
-              sizes="(min-width: 1280px) 84rem, 100vw"
-              className="h-auto w-full"
-            />
-          </div>
-        ))}
+        {realisation.visuels.map((visuel, index) => {
+          const { largeur, hauteur } = dimensionsDe(visuel);
+          return (
+            <div key={visuel} className="overflow-hidden rounded-xl bg-papier-creux">
+              <Image
+                src={visuel}
+                alt={`${realisation.titre} — visuel ${index + 1}`}
+                width={largeur}
+                height={hauteur}
+                quality={90}
+                priority={index === 0}
+                sizes="(min-width: 1280px) 84rem, 100vw"
+                className="h-auto w-full"
+              />
+            </div>
+          );
+        })}
       </div>
 
       {realisation.contexte && (
