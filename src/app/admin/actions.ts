@@ -45,8 +45,8 @@ async function exigerAdministrateur() {
  * Le contenu irrigue l'accueil, les sept pages de besoin, les index et les fiches :
  * il n'existe pas de sous-ensemble à revalider qui soit plus juste que « tout ».
  * Les pages publiques ont par ailleurs un `revalidate` d'une minute — sans cet appel,
- * IGRID publierait et ne verrait rien changer pendant une minute, ce qui, en
- * démonstration, se lit comme une panne.
+ * IGRID publierait et ne verrait rien changer pendant une minute, ce qui se lit
+ * comme une panne.
  */
 function revaliderLeSitePublic(): void {
   revalidatePath("/", "layout");

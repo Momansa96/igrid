@@ -2,18 +2,17 @@ import type { CleBesoin } from "@/config/besoins";
 import type { Formation, Prestation, Realisation } from "@/types/contenus";
 
 /**
- * Jeu de démonstration — SOURCE UNIQUE.
+ * Catalogue initial d'IGRID — source du seed SQL.
  *
- * Ce fichier sert deux usages, et c'est voulu :
- *
- *  1. En développement sans Supabase configuré, il alimente directement le site
- *     (voir src/services/contenus.ts). On peut donc travailler l'interface sans
- *     base derrière.
- *  2. `pnpm seed:sql` en dérive supabase/seeds/0001_donnees_demonstration.sql.
+ * Ce fichier ne sert plus le site : les pages lisent toutes Supabase. Il ne subsiste
+ * que pour peupler une base neuve — `pnpm seed:sql` en dérive
+ * supabase/seeds/0001_catalogue_initial.sql — et pour garder consignée la provenance
+ * de chaque donnée.
  *
  * Ne jamais éditer le fichier SQL à la main : il serait écrasé à la génération
  * suivante, et on se retrouverait avec deux jeux de données divergents dont un
- * seul est testé.
+ * seul est testé. Le contenu qui fait foi est celui de la base : une fois le seed
+ * passé, IGRID modifie depuis son tableau de bord et ce fichier ne suit pas.
  *
  * PROVENANCE — relevé le 2026-08-08 :
  *  - Tarifs : page « Offres » d'igrid.media. Ce qu'IGRID ne publie pas reste à
@@ -567,25 +566,22 @@ const formationsSource: FormationSource[] = [
   },
 ];
 
-// Identifiants dérivés du slug : stables entre deux rechargements, ce qui évite
-// que React remonte toutes les cartes à chaque rendu en mode local.
-export const prestationsDemo: Prestation[] = prestationsSource.map((p) => ({
+// `id` est volontairement absent : Postgres l'engendre. En laisser un ici le ferait
+// recopier dans l'insert, qui échouerait — et le type l'interdit désormais.
+export const prestationsInitiales: Omit<Prestation, "id">[] = prestationsSource.map((p) => ({
   ...p,
-  id: `demo-prestation-${p.slug}`,
   image_url: p.image_url ?? null,
   publie: true,
 }));
 
-export const realisationsDemo: Realisation[] = realisationsSource.map((r) => ({
+export const realisationsInitiales: Omit<Realisation, "id">[] = realisationsSource.map((r) => ({
   ...r,
-  id: `demo-realisation-${r.slug}`,
   couverture: r.couverture ?? null,
   publie: true,
 }));
 
-export const formationsDemo: Formation[] = formationsSource.map((f) => ({
+export const formationsInitiales: Omit<Formation, "id">[] = formationsSource.map((f) => ({
   ...f,
-  id: `demo-formation-${f.slug}`,
   programme: f.programme ?? null,
   publie: true,
 }));

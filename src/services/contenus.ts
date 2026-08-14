@@ -1,7 +1,6 @@
 import "server-only";
 
 import { clientPublic } from "@/services/supabase/serveur";
-import { formationsDemo, prestationsDemo, realisationsDemo } from "@/data/demonstration";
 import type { CleBesoin } from "@/config/besoins";
 import { cleClient } from "@/config/clients";
 import type {
@@ -15,6 +14,12 @@ import type {
 /**
  * Lectures du site vitrine.
  *
+ * **Un seul chemin de lecture : Supabase.** Le repli sur un catalogue local a existé
+ * et a été retiré — il permettait de servir des pages qui semblaient à jour alors
+ * qu'aucune modification faite depuis le tableau de bord ne s'y voyait. Sans base
+ * configurée, `clientPublic()` lève : une erreur franche vaut mieux qu'un site qui
+ * paraît en ligne et ne montre plus ce qu'IGRID publie.
+ *
  * Le filtre `publie` n'est pas répété ici : la sécurité au niveau ligne l'applique
  * déjà côté base. Le dupliquer donnerait l'illusion que c'est le code qui protège,
  * et laisserait croire qu'on peut le retirer sans conséquence.
@@ -26,28 +31,6 @@ import type {
  * liste montrait alors des entrées différentes à chaque revalidation, sans qu'aucun
  * contenu ait changé. Le cas s'est produit dès la première saisie réelle.
  */
-
-const supabaseConfigure = Boolean(
-  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-);
-
-/**
- * Repli local, réservé au développement.
- *
- * Permet de travailler l'interface avant que Supabase existe. En production, on ne
- * replie jamais : `clientPublic()` lève, et un déploiement mal configuré échoue au
- * lieu de servir un catalogue figé que personne ne pourrait mettre à jour — c'est
- * exactement le genre de panne qui passe inaperçue pendant des semaines.
- */
-export const modeDemonstrationLocale =
-  !supabaseConfigure && process.env.NODE_ENV !== "production";
-
-if (modeDemonstrationLocale) {
-  console.warn(
-    "[igrid.donnees.locales] Supabase non configuré : le site est servi depuis src/data/demonstration.ts. " +
-      "Renseigner .env.local pour lire la vraie base.",
-  );
-}
 
 /**
  * Motif de journal stable, volontairement greppable : une alerte de production peut
@@ -73,12 +56,6 @@ async function lire<T>(
 // --- Prestations -----------------------------------------------------------
 
 export async function listerPrestations(besoin?: CleBesoin): Promise<Prestation[]> {
-  if (modeDemonstrationLocale) {
-    return prestationsDemo
-      .filter((p) => !besoin || p.besoins.includes(besoin))
-      .sort((a, z) => a.ordre - z.ordre);
-  }
-
   let requete = clientPublic()
     .from("prestations")
     .select("*")
@@ -90,10 +67,6 @@ export async function listerPrestations(besoin?: CleBesoin): Promise<Prestation[
 }
 
 export async function prestationParSlug(slug: string): Promise<Prestation | null> {
-  if (modeDemonstrationLocale) {
-    return prestationsDemo.find((p) => p.slug === slug) ?? null;
-  }
-
   const { data, error } = await clientPublic()
     .from("prestations")
     .select("*")
@@ -118,15 +91,6 @@ export async function listerRealisations(
     limite?: number;
   } = {},
 ): Promise<Realisation[]> {
-  if (modeDemonstrationLocale) {
-    const resultat = realisationsDemo
-      .filter((r) => !options.besoin || r.besoins.includes(options.besoin))
-      .filter((r) => !options.categorie || r.categorie === options.categorie)
-      .filter((r) => !options.saufSlug || r.slug !== options.saufSlug)
-      .sort((a, z) => z.ordre - a.ordre || (z.annee ?? 0) - (a.annee ?? 0));
-    return options.limite ? resultat.slice(0, options.limite) : resultat;
-  }
-
   let requete = clientPublic()
     .from("realisations")
     .select("*")
@@ -146,10 +110,6 @@ export async function listerRealisations(
 }
 
 export async function realisationParSlug(slug: string): Promise<Realisation | null> {
-  if (modeDemonstrationLocale) {
-    return realisationsDemo.find((r) => r.slug === slug) ?? null;
-  }
-
   const { data, error } = await clientPublic()
     .from("realisations")
     .select("*")
@@ -172,12 +132,10 @@ export async function realisationParSlug(slug: string): Promise<Realisation | nu
  * la seule dont ce mur a besoin.
  */
 export async function listerClients(): Promise<string[]> {
-  const brut = modeDemonstrationLocale
-    ? realisationsDemo.map((r) => ({ client: r.client }))
-    : await lire<{ client: string | null }>(
-        "clients",
-        clientPublic().from("realisations").select("client"),
-      );
+  const brut = await lire<{ client: string | null }>(
+    "clients",
+    clientPublic().from("realisations").select("client"),
+  );
 
   const vus = new Map<string, string>();
   for (const { client } of brut) {
@@ -195,12 +153,6 @@ export async function listerClients(): Promise<string[]> {
 // --- Formations ------------------------------------------------------------
 
 export async function listerFormations(besoin?: CleBesoin): Promise<Formation[]> {
-  if (modeDemonstrationLocale) {
-    return formationsDemo
-      .filter((f) => !besoin || f.besoins.includes(besoin))
-      .sort((a, z) => a.ordre - z.ordre);
-  }
-
   let requete = clientPublic()
     .from("formations")
     .select("*")
@@ -213,10 +165,6 @@ export async function listerFormations(besoin?: CleBesoin): Promise<Formation[]>
 // --- Témoignages -----------------------------------------------------------
 
 export async function listerTemoignages(): Promise<Temoignage[]> {
-  // Volontairement vide en local : inventer un avis signé du nom d'une entreprise
-  // réelle serait un faux, et s'effondrerait à la première vérification.
-  if (modeDemonstrationLocale) return [];
-
   return lire<Temoignage>(
     "temoignages",
     clientPublic().from("temoignages").select("*").order("ordre").order("cree_le"),

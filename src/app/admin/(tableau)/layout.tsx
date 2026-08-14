@@ -26,9 +26,8 @@ export default async function LayoutTableauDeBord({ children }: LayoutProps<"/ad
     return (
       <Message titre="Supabase n'est pas configuré">
         Ce déploiement n&apos;a ni <code>NEXT_PUBLIC_SUPABASE_URL</code> ni{" "}
-        <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>. Le site vitrine tourne alors sur
-        son jeu de démonstration local, mais le tableau de bord n&apos;a aucune base à
-        laquelle écrire.
+        <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>. Ni le site vitrine ni le tableau
+        de bord n&apos;ont de base à laquelle s&apos;adresser.
       </Message>
     );
   }

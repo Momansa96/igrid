@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { BoutonLien } from "@/components/ui/Bouton";
+import { DonneesFormations, FilDAriane } from "@/components/DonneesStructurees";
 import { EnTetePage } from "@/components/EnTetePage";
 import { ListeFormations } from "@/components/CarteFormation";
 import { site } from "@/config/site";
@@ -9,9 +10,14 @@ import { listerFormations } from "@/services/contenus";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Formations",
+  title: "Formations Photoshop et création graphique à Cotonou",
   description:
     "Photoshop débutant et avancé, créativité appliquée. Sessions animées à Cotonou par IGRID.",
+  alternates: { canonical: "/formations" },
+  openGraph: {
+    url: "/formations",
+    title: "Formations Photoshop et création graphique — IGRID, Cotonou",
+  },
 };
 
 export default async function PageFormations() {
@@ -19,6 +25,16 @@ export default async function PageFormations() {
 
   return (
     <>
+      <FilDAriane etapes={[{ nom: "Formations", chemin: "/formations" }]} />
+      <DonneesFormations
+        formations={formations.map((formation) => ({
+          titre: formation.titre,
+          resume: formation.resume,
+          prix: formation.prix,
+          dureeHeures: formation.duree_heures,
+        }))}
+      />
+
       <EnTetePage
         etiquette="Formations"
         titre="Apprenez à produire vos visuels vous-même."

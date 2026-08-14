@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { besoinParCle, besoins, estCleBesoin } from "@/config/besoins";
+import { site } from "@/config/site";
 import { BoutonLien } from "@/components/ui/Bouton";
 import { CartePrestation } from "@/components/CartePrestation";
+import { FilDAriane } from "@/components/DonneesStructurees";
 import { EnTetePage } from "@/components/EnTetePage";
 import { GrilleRealisations } from "@/components/CarteRealisation";
 import { ListeFormations } from "@/components/CarteFormation";
@@ -27,9 +29,18 @@ export async function generateMetadata(
   const besoin = besoinParCle(cle);
   if (!besoin) return {};
 
+  const chemin = `/besoins/${besoin.cle}`;
+  const description = `${besoin.precision} ${besoin.exemples.join(", ")}.`;
+
   return {
     title: besoin.intitule,
-    description: `${besoin.precision} ${besoin.exemples.join(", ")}.`,
+    description,
+    alternates: { canonical: chemin },
+    openGraph: {
+      url: chemin,
+      title: `${besoin.intitule} — ${site.nom}, ${site.adressePostale.ville}`,
+      description,
+    },
   };
 }
 
@@ -50,6 +61,8 @@ export default async function PageBesoin(props: PageProps<"/besoins/[cle]">) {
 
   return (
     <>
+      <FilDAriane etapes={[{ nom: besoin.intitule, chemin: `/besoins/${besoin.cle}` }]} />
+
       <EnTetePage etiquette="Votre besoin" titre={besoin.intitule} chapo={besoin.precision}>
         <ul className="flex flex-wrap gap-2">
           {besoin.exemples.map((exemple) => (

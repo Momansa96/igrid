@@ -2,13 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { besoinParCle } from "@/config/besoins";
+import { site } from "@/config/site";
 import { BoutonLien } from "@/components/ui/Bouton";
+import { DonneesPrestation, FilDAriane } from "@/components/DonneesStructurees";
 import { EnTetePage } from "@/components/EnTetePage";
 import { GrilleRealisations } from "@/components/CarteRealisation";
-import { listerRealisations, prestationParSlug } from "@/services/contenus";
+import {
+  listerPrestations,
+  listerRealisations,
+  prestationParSlug,
+} from "@/services/contenus";
 import { formaterFourchette } from "@/utils/prix";
 
 export const revalidate = 60;
+
+// Pré-rendues à la compilation : sans ça, chaque première visite d'une fiche
+// attendait un aller-retour vers une base hébergée en Irlande, mesuré jusqu'à 1,4 s.
+// Une prestation publiée après coup reste servie à la demande puis mise en cache.
+export async function generateStaticParams() {
+  const prestations = await listerPrestations();
+  return prestations.map((prestation) => ({ slug: prestation.slug }));
+}
 
 export async function generateMetadata(
   props: PageProps<"/prestations/[slug]">,
@@ -17,7 +31,23 @@ export async function generateMetadata(
   const prestation = await prestationParSlug(slug);
   if (!prestation) return {};
 
-  return { title: prestation.titre, description: prestation.resume };
+  const chemin = `/prestations/${prestation.slug}`;
+  // Le nom de la ville dans le titre : les requêtes qui amènent un client à une
+  // agence sont locales — « enseigne Cotonou », pas « enseigne ».
+  const titre = `${prestation.titre} à ${site.adressePostale.ville}`;
+
+  return {
+    title: titre,
+    description: prestation.resume,
+    alternates: { canonical: chemin },
+    openGraph: {
+      type: "article",
+      url: chemin,
+      title: `${titre} — ${site.nom}`,
+      description: prestation.resume,
+      ...(prestation.image_url ? { images: [prestation.image_url] } : {}),
+    },
+  };
 }
 
 export default async function PagePrestation(props: PageProps<"/prestations/[slug]">) {
@@ -34,6 +64,20 @@ export default async function PagePrestation(props: PageProps<"/prestations/[slu
 
   return (
     <>
+      <FilDAriane
+        etapes={[
+          { nom: "Prestations", chemin: "/prestations" },
+          { nom: prestation.titre, chemin: `/prestations/${prestation.slug}` },
+        ]}
+      />
+      <DonneesPrestation
+        titre={prestation.titre}
+        resume={prestation.resume}
+        chemin={`/prestations/${prestation.slug}`}
+        prixMin={prestation.prix_min}
+        prixMax={prestation.prix_max}
+      />
+
       <EnTetePage
         etiquette="Prestation"
         titre={prestation.titre}

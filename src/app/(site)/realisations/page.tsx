@@ -8,9 +8,17 @@ import { libellesCategorie, type CategorieRealisation } from "@/types/contenus";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Réalisations",
+  title: "Réalisations — portfolio d'une agence de Cotonou",
   description:
     "Affichage, identité, packaging, supports imprimés et interfaces conçus par IGRID à Cotonou.",
+  // Canonique fixe, y compris sur `?categorie=` : les sept filtres montrent des
+  // sous-ensembles du même portfolio. Les laisser se canoniser eux-mêmes ferait
+  // concourir huit pages quasi identiques, dont sept diluent la première.
+  alternates: { canonical: "/realisations" },
+  openGraph: {
+    url: "/realisations",
+    title: "Réalisations — IGRID, Cotonou",
+  },
 };
 
 const categories = Object.keys(libellesCategorie) as CategorieRealisation[];
