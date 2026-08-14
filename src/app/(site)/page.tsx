@@ -53,7 +53,7 @@ export default async function Accueil() {
 
   // Le cursus long se reconnaît à son programme détaillé. Le noyer dans la liste
   // des modules le rendait indiscernable d'une session de vingt heures, alors que
-  // c'est l'offre la plus structurée d'IGRID et celle que leur page Facebook met
+  // c'est l'offre la plus structurée du catalogue et celle que la page Facebook met
   // le plus en avant.
   const cursus = formations.find((f) => f.programme !== null);
   const horsCursus = formations.filter((f) => f.id !== cursus?.id);

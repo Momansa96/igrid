@@ -42,3 +42,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# editeurs
+# La configuration JetBrains decrit un poste de travail, pas le projet : chemins
+# locaux, onglets ouverts, modules indexes. Elle a ete suivie par erreur.
+.idea/
+.vscode/

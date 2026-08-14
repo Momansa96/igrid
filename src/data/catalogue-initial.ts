@@ -17,12 +17,12 @@ import type { Formation, Prestation, Realisation } from "@/types/contenus";
  * PROVENANCE — relevé le 2026-08-08 :
  *  - Tarifs : page « Offres » d'igrid.media. Ce qu'IGRID ne publie pas reste à
  *    `null`, ce qui s'affiche « Sur devis ». Aucun prix inventé.
- *  - Visuels : médiathèque WordPress d'IGRID, fichiers de 2018 à 2022. Les
- *    fichiers de 2023 ont été écartés — ils proviennent du spam injecté dans le
- *    site compromis, pas d'IGRID.
+ *  - Visuels : médiathèque de l'ancien site, fichiers de 2018 à 2022, complétés par
+ *    la page Facebook. Les fichiers de 2023 ont été écartés : ils ne proviennent pas
+ *    d'IGRID mais du contenu injecté sur l'ancien site — voir docs/MISE_EN_LIGNE.md.
  *  - Textes de contexte : descriptifs de ce que montre le visuel. Ils n'affirment
- *    rien sur les résultats obtenus, qu'IGRID seule connaît. À faire relire avant
- *    toute mise en ligne publique.
+ *    rien sur les résultats obtenus, qu'IGRID seule connaît. À relire avant toute
+ *    mise en ligne publique.
  *  - Aucun témoignage : la page Facebook annonce 6 avis à 100 %, mais leur texte
  *    n'est pas accessible. Fabriquer une citation attribuée à une entreprise
  *    réelle serait un faux.
