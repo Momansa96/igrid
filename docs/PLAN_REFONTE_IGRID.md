@@ -24,7 +24,7 @@ Il ne s'agit pas de refaire le site existant, mais de livrer **deux fonctions** 
 Le site reste volontairement simple. Ce n'est pas une plateforme, et le tableau de
 bord n'est pas un CRM.
 
-**Objectif commercial d'Ednord** : décrocher ce client. Le montant importe moins
+**Objectif commercial de Mohamed** : décrocher ce client. Le montant importe moins
 que la référence, mais la démonstration est offerte, pas le déploiement — sans
 quoi tout ce qui suivra se négociera à partir de zéro.
 
@@ -297,7 +297,7 @@ maintenir, pour la partie du site qu'IGRID aurait alimentée le moins.
 
 ### Le tableau de bord, et son coût
 
-Ednord a demandé un tableau de bord **complet** (réalisations, prestations,
+Mohamed a demandé un tableau de bord **complet** (réalisations, prestations,
 formations, témoignages) plutôt qu'un seul écran. Conséquence assumée : quatre CRUD
 écrits quatre fois consommeraient le week-end entier.
 
@@ -421,7 +421,7 @@ du poids réel des pages.
 
 ---
 
-## 10. Ce qui dépend d'Ednord
+## 10. Ce qui dépend de Mohamed
 
 Personne d'autre ne peut les traiter. Le site vitrine n'est plus bloqué : il tourne, en
 ligne, sur la base réelle. Ce qui suit reste nécessaire pour aller plus loin.
@@ -451,7 +451,7 @@ ligne, sur la base réelle. Ce qui suit reste nécessaire pour aller plus loin.
 ## 11. Prise de contact
 
 **Position de départ** : ce n'est pas du démarchage à froid. Le dirigeant avait
-sollicité Ednord pendant sa formation pour un poste, décliné parce que le travail
+sollicité Mohamed pendant sa formation pour un poste, décliné parce que le travail
 était exclusivement WordPress.
 
 **Ordre à respecter :**
@@ -463,7 +463,7 @@ sollicité Ednord pendant sa formation pour un poste, décliné parce que le tra
    progressé.
 2. **Signaler la compromission.** Ce n'est pas une critique, c'est un incident. Une
    agence qui vend l'image héberge du casino et du contenu pornographique sous son
-   domaine depuis trois ans. Impossible à ignorer, et le lui apprendre place Ednord
+   domaine depuis trois ans. Impossible à ignorer, et le lui apprendre place Mohamed
    du bon côté.
 3. **Montrer, ne pas présenter.** Le lien, sur son téléphone, avec ses propres
    visuels dedans.
@@ -702,7 +702,7 @@ et relecture par le seul compte qui en a le droit.
 C'était la dernière ligne inscrite ici depuis le 10 août, et la plus lourde : le site
 peut vendre.
 
-**Le devenir d'une demande n'est volontairement pas traité** — arbitrage d'Ednord,
+**Le devenir d'une demande n'est volontairement pas traité** — arbitrage de Mohamed,
 consigné le 2026-08-14 : le périmètre s'arrête au produit minimum viable, où le trajet
 « un visiteur dépose, IGRID relit » suffit à prouver que le site vend. Deux suites
 connues, à ouvrir avec IGRID et non à décider pour eux :
@@ -760,11 +760,11 @@ vignettes de partage, cinq familles de données structurées, ancrage local des 
   passage de l'appel final à `text-titre` touche à la composition et n'a jamais été
   regardé par quelqu'un.
 
-### Levé par Ednord — 2026-08-14
+### Levé par Mohamed — 2026-08-14
 
 Trois lignes sortent de la liste ci-dessus, non parce qu'un essai les a couvertes, mais
-parce qu'Ednord les a constatées lui-même. Consigné comme tel : l'observation vaut, sa
-trace n'existe que dans cette ligne.
+parce que Mohamed les a constatées lui-même. Consigné comme tel : l'observation vaut,
+sa trace n'existe que dans cette ligne.
 
 - **La modification et la suppression depuis le tableau de bord fonctionnent en
   production.** La création et l'envoi de visuel l'étaient déjà depuis le 2026-08-12.
@@ -779,7 +779,7 @@ trace n'existe que dans cette ligne.
 ### Mis en ligne et contrôlé en production — 2026-08-14
 
 Branche `feat/referencement-naturel-et-retrait-du-repli-local` mergée dans `main`, sur
-accord explicite d'Ednord, et poussée : `origin/main` en `56554cc`. Relevé sur
+accord explicite de Mohamed, et poussée : `origin/main` en `56554cc`. Relevé sur
 <https://igrid-phi.vercel.app> après déploiement :
 
 - `/robots.txt` sert `Disallow: /` — l'interrupteur est bien éteint en production ;
