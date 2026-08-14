@@ -38,10 +38,12 @@ Relevé le 2026-08-08 sur `igrid.media` et sur la page Facebook `fb.com/igridcom
 
 L'API REST WordPress est publique et expose :
 
-- **plus de 100 articles de spam injectés** — casinos en ligne (Vulkan Vegas,
-  Codere, 1xbet, Mostbet), contrefaçons de sneakers, VPN — en polonais, espagnol,
-  russe, azéri et japonais. Le plus récent date d'**avril 2026** : l'injection est
-  toujours active ;
+- **des articles de spam injectés** — casinos en ligne (Vulkan Vegas, Codere,
+  1xbet, Mostbet), contrefaçons de sneakers, VPN — en polonais, espagnol, russe,
+  azéri et japonais. Le plus récent date d'**avril 2026** : l'injection est toujours
+  active. Le « plus de 100 » écrit ici le 2026-08-08 était un plancher, pas un
+  décompte : **recompté le 2026-08-14, le site expose 2 225 articles dont 9 sont
+  d'IGRID** — voir §14.2 ;
 - une **page au slug pornographique** publiée sous le domaine (id 2506) ;
 - des **images de spam** dans la médiathèque (rhinoplastie, bougies d'allumage,
   panneaux de sol), datées de mai à octobre 2023.
@@ -820,15 +822,36 @@ Relevé en DNS public le 2026-08-14, sans aucune connexion à leur infrastructur
 **La ligne `MX` est celle qui décide de tout.** Une migration DNS menée sans elle coupe
 la messagerie d'IGRID, et une messagerie coupée se remarque en une heure — pas le site.
 
-### 14.2 L'incident a empiré depuis le constat du 8 août
+### 14.2 Le vrai chiffre : 9 articles d'IGRID sur 2 225
 
-Compté le 2026-08-14 sur l'API REST publique : **2 225 articles** exposés, contre « plus
-de 100 » relevés le 2026-08-08. Le recompte est le fait marquant, pas le premier chiffre.
+Le constat du 2026-08-08 parlait de « plus de 100 articles de spam ». **Recompté le
+2026-08-14 sur l'API REST publique, article par article et par tranche de date, c'est
+d'un autre ordre.**
 
-Les titres les plus récents sont horodatés **2026-04-08**, et portent le suffixe
-`|igrid` : la marque du client est **collée dans les titres du spam**, ce qui indique une
-ferme de contenu qui exploite délibérément l'autorité du domaine. Ce n'est pas un
-squatteur de passage, c'est une exploitation installée.
+| Période | Cumul exposé | Ce qu'on y trouve |
+|---|---|---|
+| février – mars 2018 | **9** | Création de logo, Création d'affiche, Design d'étiquette, Roll-up, Abonnement mensuel — **le vrai contenu d'IGRID** |
+| jusqu'à fin 2020 | 12 | trois de plus, sans rupture visible |
+| jusqu'à fin 2021 | 85 | l'injection a commencé |
+| jusqu'à fin 2022 | 1 555 | ~1 470 pages injectées dans la seule année 2022 |
+| aujourd'hui | **2 225** | dont ~670 depuis 2023 |
+
+**IGRID a publié 9 articles. Son site en expose 2 225.** Le reste est du casino, du
+pari en ligne, de la contrefaçon de sneakers et du contenu pornographique, en turc, en
+anglais et en russe.
+
+Deux détails qui achèvent la démonstration :
+
+- l'injection tourne **depuis 2021**, soit environ cinq ans, et non trois ;
+- les titres récents portent le suffixe **`|igrid`** — la marque du client est collée
+  dans les titres du spam. Ce n'est pas un squatteur de passage : c'est une ferme de
+  contenu qui exploite délibérément l'autorité de leur domaine, et qui la signe.
+
+Le plus récent est horodaté **2026-04-08** : l'injection est toujours active.
+
+**Comment le dire sans les humilier** : ce n'est pas « votre site est mal fait », c'est
+« votre site a été pris, et il travaille pour quelqu'un d'autre depuis cinq ans ». La
+nuance décide de la suite de l'entretien.
 
 ### 14.3 Garder `igrid.media`, ne pas en acheter un autre
 
