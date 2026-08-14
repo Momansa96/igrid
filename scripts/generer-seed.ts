@@ -1,31 +1,31 @@
 /**
- * Génère supabase/seeds/0001_donnees_demonstration.sql depuis src/data/demonstration.ts.
+ * Génère supabase/seeds/0001_catalogue_initial.sql depuis src/data/catalogue-initial.ts.
  *
  *   pnpm seed:sql
  *
- * Raison d'être : le jeu de démonstration existe en deux endroits par nécessité —
- * en TypeScript pour faire tourner le site sans base, en SQL pour peupler Supabase.
- * Deux copies tenues à la main divergent toujours, et c'est celle qu'on ne teste pas
- * qui part en production. On en dérive donc une de l'autre.
+ * Raison d'être : le catalogue de départ doit exister en SQL pour peupler une base
+ * neuve, et en TypeScript pour que le compilateur refuse un champ oublié. Deux copies
+ * tenues à la main divergent toujours, et c'est celle qu'on ne teste pas qui part en
+ * production. On en dérive donc une de l'autre.
  *
  * Le fichier SQL produit ne doit jamais être édité à la main.
  *
- * Fonctionne grâce au retrait de types natif de Node : demonstration.ts n'a que des
- * imports `import type`, entièrement effacés à l'exécution. Y ajouter un import de
- * valeur casserait ce script.
+ * Fonctionne grâce au retrait de types natif de Node : catalogue-initial.ts n'a que
+ * des imports `import type`, entièrement effacés à l'exécution. Y ajouter un import
+ * de valeur casserait ce script.
  */
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  formationsDemo,
-  prestationsDemo,
-  realisationsDemo,
-} from "../src/data/demonstration.ts";
+  formationsInitiales,
+  prestationsInitiales,
+  realisationsInitiales,
+} from "../src/data/catalogue-initial.ts";
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
-const destination = join(racine, "supabase/seeds/0001_donnees_demonstration.sql");
+const destination = join(racine, "supabase/seeds/0001_catalogue_initial.sql");
 
 /** Littéral texte SQL. Le doublement de l'apostrophe est ce qui protège de l'injection. */
 function texte(valeur: string | null): string {
@@ -63,9 +63,9 @@ const COLONNES_EXCLUES = new Set(["id"]);
  *
  * La version précédente énumérait les colonnes à la main. Elle a silencieusement
  * perdu `image_url` sur les prestations et `couverture` sur les réalisations :
- * les champs existaient dans demonstration.ts, le site en mode local les affichait,
- * et la base ne les a jamais reçus. Une liste blanche recopiée à la main passe
- * toujours le premier test et perd tout champ ajouté ensuite.
+ * les champs existaient dans le catalogue source et la base ne les a jamais reçus.
+ * Une liste blanche recopiée à la main passe toujours le premier test et perd tout
+ * champ ajouté ensuite.
  *
  * L'union des clés de toutes les lignes, et non celles de la première : une clé
  * absente d'un seul enregistrement suffirait sinon à faire disparaître la colonne
@@ -83,10 +83,13 @@ function inserer(table: string, enregistrements: readonly Record<string, unknown
 
 const lignes: string[] = [
   "-- FICHIER GÉNÉRÉ — NE PAS ÉDITER À LA MAIN.",
-  "-- Source : src/data/demonstration.ts — régénérer avec `pnpm seed:sql`.",
+  "-- Source : src/data/catalogue-initial.ts — régénérer avec `pnpm seed:sql`.",
   "--",
   "-- Provenance des données, limites d'usage et raison de l'absence de témoignages :",
-  "-- voir l'en-tête de src/data/demonstration.ts.",
+  "-- voir l'en-tête de src/data/catalogue-initial.ts.",
+  "--",
+  "-- À n'exécuter que sur une base neuve : les trois `delete` ci-dessous effacent",
+  "-- ce qu'IGRID aurait publié depuis son tableau de bord.",
   "",
   "begin;",
   "",
@@ -95,11 +98,11 @@ const lignes: string[] = [
   "delete from prestations;",
   "delete from formations;",
   "",
-  inserer("prestations", prestationsDemo),
+  inserer("prestations", prestationsInitiales),
   "",
-  inserer("realisations", realisationsDemo),
+  inserer("realisations", realisationsInitiales),
   "",
-  inserer("formations", formationsDemo),
+  inserer("formations", formationsInitiales),
   "",
   "commit;",
   "",
@@ -109,5 +112,5 @@ writeFileSync(destination, lignes.join("\n"), "utf8");
 
 console.log(
   `Seed écrit : ${destination}\n` +
-    `  ${prestationsDemo.length} prestations, ${realisationsDemo.length} réalisations, ${formationsDemo.length} formations.`,
+    `  ${prestationsInitiales.length} prestations, ${realisationsInitiales.length} réalisations, ${formationsInitiales.length} formations.`,
 );

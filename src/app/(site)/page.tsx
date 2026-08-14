@@ -18,7 +18,7 @@ import { formaterFcfa } from "@/utils/prix";
 
 // Le contenu change quand l'administrateur publie, pas à chaque visite. Une minute
 // de fraîcheur évite de taper Supabase à chaque chargement tout en donnant à IGRID
-// l'impression d'une publication immédiate lors de la démonstration.
+// l'impression d'une publication immédiate.
 export const revalidate = 60;
 
 export default async function Accueil() {

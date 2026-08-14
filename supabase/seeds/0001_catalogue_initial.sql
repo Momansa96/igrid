@@ -1,8 +1,11 @@
 -- FICHIER GÉNÉRÉ — NE PAS ÉDITER À LA MAIN.
--- Source : src/data/demonstration.ts — régénérer avec `pnpm seed:sql`.
+-- Source : src/data/catalogue-initial.ts — régénérer avec `pnpm seed:sql`.
 --
 -- Provenance des données, limites d'usage et raison de l'absence de témoignages :
--- voir l'en-tête de src/data/demonstration.ts.
+-- voir l'en-tête de src/data/catalogue-initial.ts.
+--
+-- À n'exécuter que sur une base neuve : les trois `delete` ci-dessous effacent
+-- ce qu'IGRID aurait publié depuis son tableau de bord.
 
 begin;
 

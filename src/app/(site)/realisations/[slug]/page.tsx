@@ -5,11 +5,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { besoinParCle } from "@/config/besoins";
 import { BoutonLien } from "@/components/ui/Bouton";
+import { DonneesRealisation, FilDAriane } from "@/components/DonneesStructurees";
 import { GrilleRealisations } from "@/components/CarteRealisation";
 import { listerRealisations, realisationParSlug } from "@/services/contenus";
-import { libellesCategorie } from "@/types/contenus";
+import { couvertureDe, libellesCategorie } from "@/types/contenus";
 
 export const revalidate = 60;
+
+// Même raison que sur les prestations : le portfolio est ce qu'on montre en premier
+// à un prospect, et c'est la page qu'on ne veut pas voir attendre la base.
+export async function generateStaticParams() {
+  const realisations = await listerRealisations();
+  return realisations.map((realisation) => ({ slug: realisation.slug }));
+}
 
 export async function generateMetadata(
   props: PageProps<"/realisations/[slug]">,
@@ -18,11 +26,25 @@ export async function generateMetadata(
   const realisation = await realisationParSlug(slug);
   if (!realisation) return {};
 
+  const chemin = `/realisations/${realisation.slug}`;
+  const titre = realisation.client
+    ? `${realisation.titre} — ${realisation.client}`
+    : realisation.titre;
+  const description = realisation.resume ?? undefined;
+
   return {
-    title: realisation.client
-      ? `${realisation.titre} — ${realisation.client}`
-      : realisation.titre,
-    description: realisation.resume ?? undefined,
+    title: titre,
+    description,
+    alternates: { canonical: chemin },
+    // La couverture en vignette : une réalisation partagée sans son visuel perd
+    // l'essentiel de ce qu'elle avait à montrer.
+    openGraph: {
+      type: "article",
+      url: chemin,
+      title: titre,
+      description,
+      images: [{ url: couvertureDe(realisation), alt: realisation.titre }],
+    },
   };
 }
 
@@ -40,6 +62,21 @@ export default async function PageRealisation(props: PageProps<"/realisations/[s
 
   return (
     <article>
+      <FilDAriane
+        etapes={[
+          { nom: "Réalisations", chemin: "/realisations" },
+          { nom: realisation.titre, chemin: `/realisations/${realisation.slug}` },
+        ]}
+      />
+      <DonneesRealisation
+        titre={realisation.titre}
+        resume={realisation.resume}
+        chemin={`/realisations/${realisation.slug}`}
+        visuels={realisation.visuels}
+        annee={realisation.annee}
+        client={realisation.client}
+      />
+
       <header className="cadre pt-12 pb-12 lg:pt-20">
         <p className="etiquette text-encre-tenue">
           {libellesCategorie[realisation.categorie]}

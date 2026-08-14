@@ -156,22 +156,27 @@ technique mais opérationnel — le tableau de bord livré couvre 100 % de ce qu
 manipulent au quotidien, le code leur appartient, et la compromission en cours
 démontre le coût réel du maintien d'un WordPress non maintenu.
 
-### 5.1 Mode démonstration locale
+### 5.1 Un seul chemin de lecture — le repli local a été retiré
 
-Le site vitrine tourne **sans Supabase**. Quand les variables d'environnement sont
-absentes et qu'on n'est pas en production, les lectures sont servies depuis
-`src/data/demonstration.ts`, et un bandeau noir l'annonce en haut de chaque page.
+**Retiré le 2026-08-14.** Le site a longtemps su tourner sans Supabase : variables
+d'environnement absentes et hors production, les lectures venaient de
+`src/data/demonstration.ts`, et un bandeau noir l'annonçait en haut de chaque page.
+Ce repli avait sa raison — travailler l'interface avant que la base existe — et une
+garde, le bandeau, pour ne jamais confondre un catalogue figé avec un site qui se met
+à jour.
 
-Deux raisons, et la seconde compte autant que la première :
+La base est en ligne, éprouvée, et alimentée depuis le tableau de bord : le repli n'a
+plus de raison d'être, et ce qui subsiste d'un chemin de lecture qu'on n'emprunte plus
+finit par servir en silence. **Il n'existe donc plus qu'un chemin : Supabase.** Sans
+configuration, `clientPublic()` lève, en développement comme en production. Un
+déploiement mal réglé échoue bruyamment plutôt que de servir un catalogue que personne
+ne peut plus modifier — c'est le genre de panne qui passe inaperçue des semaines.
 
-- travailler l'interface sans attendre qu'une base existe ;
-- **ne jamais confondre une démonstration figée avec un site qui se met à jour.**
-  Sans bandeau visible, on finirait par montrer au dirigeant un catalogue en dur en
-  croyant lui démontrer son propre tableau de bord.
+**Conséquence assumée** : `pnpm build` et `pnpm dev` exigent désormais un `.env.local`
+renseigné. C'est le prix d'un site dont l'état affiché est toujours l'état réel.
 
-En production, aucun repli : `clientPublic()` lève. Un déploiement mal configuré
-doit échouer bruyamment plutôt que servir un catalogue que personne ne peut plus
-modifier — c'est le genre de panne qui passe inaperçue des semaines.
+Le fichier de données survit sous le nom de `src/data/catalogue-initial.ts`, et ne sert
+plus qu'à engendrer le seed d'une base neuve (§6.1).
 
 ---
 
@@ -201,21 +206,25 @@ Fichiers : `supabase/migrations/0001_schema_initial.sql`, puis
   doit échouer au moment de la saisie, pas se découvrir sous forme de page vide.
 - Index GIN sur `besoins` : le filtrage par besoin est le geste central du site.
 
-### 6.1 Une seule source pour les données de démonstration
+### 6.1 Une seule source pour le catalogue initial
 
-Le jeu de démonstration doit exister sous deux formes : en TypeScript pour faire
-tourner le site sans base, en SQL pour peupler Supabase. Deux copies tenues à la
-main divergent toujours, et c'est celle qu'on ne teste pas qui part en production.
+Le catalogue de départ doit exister sous deux formes : en TypeScript pour que le
+compilateur refuse un champ oublié, en SQL pour peupler Supabase. Deux copies tenues à
+la main divergent toujours, et c'est celle qu'on ne teste pas qui part en production.
 
-La source est donc **`src/data/demonstration.ts`**, et le SQL en est dérivé :
+La source est donc **`src/data/catalogue-initial.ts`**, et le SQL en est dérivé :
 
 ```
-pnpm seed:sql   →   supabase/seeds/0001_donnees_demonstration.sql
+pnpm seed:sql   →   supabase/seeds/0001_catalogue_initial.sql
 ```
+
+**Ce fichier ne fait plus foi une fois le seed passé** : le contenu qui compte est
+celui de la base, qu'IGRID modifie depuis son tableau de bord. Le seed efface les
+trois tables avant de réinsérer — à ne rejouer que sur une base neuve.
 
 Le fichier SQL porte un en-tête « FICHIER GÉNÉRÉ » et ne doit jamais être édité à
 la main. Le script s'appuie sur le retrait de types natif de Node : y ajouter un
-import de valeur dans `demonstration.ts` le casserait. C'est aussi pourquoi
+import de valeur dans `catalogue-initial.ts` le casserait. C'est aussi pourquoi
 `tsconfig.json` active `allowImportingTsExtensions` — l'import y porte son extension
 `.ts` par nécessité, et sans cette option `next build` échoue en `TS5097`.
 
@@ -232,17 +241,18 @@ pour reconstruire un environnement.
    **tout le schéma est annulé** et on croit à tort la migration cassée. Le cas
    échéant, créer le bucket `visuels` en public depuis Storage et y poser les deux
    policies à la main.
-3. `pnpm seed:sql`, puis exécuter `supabase/seeds/0001_donnees_demonstration.sql`.
-   Ne rien téléverser dans le bucket : les visuels du jeu de démonstration sont des
+3. `pnpm seed:sql`, puis exécuter `supabase/seeds/0001_catalogue_initial.sql`.
+   Ne rien téléverser dans le bucket : les visuels du catalogue initial sont des
    chemins relatifs servis depuis `public/`.
 4. Authentication > Users > Add user, **Auto Confirm User coché**, puis
    `insert into administrateurs (utilisateur_id) values ('<uuid>');`. Sans cette
    ligne, `est_administrateur()` rend `false` y compris pour son auteur.
-5. Renseigner `.env.local` **en dernier** : `contenus.ts` quitte le mode
-   démonstration dès que les deux variables `NEXT_PUBLIC_` sont présentes, et sert
-   alors des pages vides tant que le seed n'est pas passé. Redémarrer `pnpm dev` —
-   `next.config.ts` calcule l'hôte des images au démarrage, un rechargement à chaud
-   ne suffit pas.
+5. Renseigner `.env.local` — voir `.env.local.example`, qui liste aussi
+   `NEXT_PUBLIC_SITE_URL` et `NEXT_PUBLIC_SITE_INDEXABLE` (§9.1). Sans les deux
+   variables Supabase, `pnpm dev` comme `pnpm build` échouent d'emblée : depuis le
+   retrait du repli local (§5.1), il n'y a plus de mode dégradé. Redémarrer `pnpm dev`
+   après coup — `next.config.ts` calcule l'hôte des images au démarrage, un
+   rechargement à chaud ne suffit pas.
 
 Trois secrets, trois traitements distincts :
 
@@ -349,11 +359,70 @@ les avis réels.
 
 ---
 
-## 9. Ce qui dépend d'Ednord
+## 9. Référencement naturel
 
-Personne d'autre ne peut les traiter. Depuis le mode démonstration locale (§5.1),
-**le site vitrine n'est plus bloqué** : il tourne sur `localhost:3000` sans
-configuration. Ce qui suit reste nécessaire pour aller plus loin.
+C'est l'argument central de la proposition, et il est resté longtemps à zéro : jusqu'au
+**2026-08-14**, le site ne portait ni plan, ni URL canonique, ni donnée structurée, ni
+même de base absolue pour ses vignettes de partage. Écrit le jour même.
+
+### 9.1 L'indexation tient à un seul interrupteur
+
+`NEXT_PUBLIC_SITE_INDEXABLE`, lu au même endroit par `layout.tsx`, `robots.ts` et
+`sitemap.ts` — les laisser diverger produirait le pire des cas, une page qui s'annonce
+indexable dans son en-tête et interdite dans le fichier.
+
+**Faux par défaut**, et ce n'est pas de la prudence de façade : la maquette emploie la
+marque et les visuels d'IGRID. Vérifié en compilant dans les deux positions :
+
+| | Absent / `false` | `true` |
+|---|---|---|
+| `robots.txt` | `Disallow: /` | `Allow: /`, `Disallow: /admin`, ligne `Sitemap:` |
+| Balise de l'accueil | `noindex, nofollow` | `index, follow` |
+
+`NEXT_PUBLIC_SITE_URL` porte l'adresse publique. Sans elle, les URL Open Graph
+restent relatives et **un lien partagé sur WhatsApp sort sans vignette ni titre** —
+au Bénin, c'est le canal de contact réel, pas un détail cosmétique.
+
+### 9.2 Ce qui a été posé
+
+- **Plan du site** engendré depuis la base, pas depuis une liste écrite à la main :
+  42 URL au dernier contrôle — 5 pages fixes, 7 besoins, 13 prestations,
+  17 réalisations. Une réalisation publiée par IGRID y entre sans qu'on touche au code.
+- **URL canoniques** sur toutes les pages publiques. Les facettes `?categorie=` de
+  `/realisations` et les préremplissages `?besoin=` de `/devis` pointent sur leur page
+  nue : ce sont des états d'affichage, pas des pages à faire concourir entre elles.
+- **Données structurées** (`src/components/DonneesStructurees.tsx`) —
+  `ProfessionalService` pour l'agence, avec adresse, téléphone et réseaux ;
+  `BreadcrumbList` sur les pages profondes ; `Service` avec fourchette de prix en XOF
+  sur chaque prestation ; `CreativeWork` sur chaque réalisation ; `Course` sur les
+  formations. C'est ce qui sépare un résultat enrichi d'une ligne bleue anonyme.
+- **Aucun prix inventé** : une prestation « sur devis » sort sans `offers` plutôt
+  qu'avec un prix nul, qui annoncerait la gratuité dans les résultats. Et pas
+  d'`aggregateRating` sur l'organisation — une note qu'un site s'attribue à lui-même
+  est ignorée par Google au mieux, pénalisée au pire.
+- **Ancrage local** dans les titres : les requêtes qui amènent un client à une agence
+  sont locales — « enseigne Cotonou », pas « enseigne ».
+- **Vignette de partage** déclarée une fois pour le site, et remplacée par la
+  couverture sur chaque fiche de réalisation.
+
+### 9.3 La vitesse, qui est aussi un critère de classement
+
+`generateStaticParams` posé sur `/prestations/[slug]` et `/realisations/[slug]` — les
+deux routes laissées dynamiques depuis le début. La compilation est passée de **17 à
+53 pages pré-rendues** : la base sort du chemin de la requête sur les trente fiches du
+catalogue, là où on mesurait jusqu'à 1,40 s avec des fonctions à Washington et une base
+à Dublin.
+
+**Reste non appliqué** : `"regions": ["dub1"]` dans un `vercel.json`. Et les mesures de
+latence du §13 datent d'avant le versement des 70 visuels — elles ne disent plus rien
+du poids réel des pages.
+
+---
+
+## 10. Ce qui dépend d'Ednord
+
+Personne d'autre ne peut les traiter. Le site vitrine n'est plus bloqué : il tourne, en
+ligne, sur la base réelle. Ce qui suit reste nécessaire pour aller plus loin.
 
 1. ~~**Enregistrer une vingtaine de visuels récents** depuis la page Facebook.~~
    **Fait le 2026-08-10** — 70 visuels, 17 réalisations, voir §8. C'était le poste le
@@ -377,7 +446,7 @@ configuration. Ce qui suit reste nécessaire pour aller plus loin.
 
 ---
 
-## 10. Prise de contact
+## 11. Prise de contact
 
 **Position de départ** : ce n'est pas du démarchage à froid. Le dirigeant avait
 sollicité Ednord pendant sa formation pour un poste, décliné parce que le travail
@@ -408,7 +477,7 @@ expliquer d'abord ce que c'est.
 
 ---
 
-## 11. Risques
+## 12. Risques
 
 | Risque | Parade |
 |---|---|
@@ -416,15 +485,15 @@ expliquer d'abord ce que c'est.
 | Le web ne leur rapporte rien et ils s'en fichent | Relier le site à de l'argent : abonnement récurrent, formations remplies sans commercial, crédibilité pour viser plus gros. |
 | Retour de l'objection WordPress | Tableau de bord couvrant tout leur quotidien ; code livré ; démonstration du coût d'un WordPress non maintenu. |
 | ~~Visuels récents indisponibles à temps~~ | **Écarté le 2026-08-10** — 70 visuels récupérés, 17 réalisations. Le plafond de qualité n'est plus fixé par les images. |
-| Maquette indexée sous leur nom avant accord | `robots: noindex` **vérifié sur le site en ligne** ; lien non communiqué publiquement. |
-| Projet Supabase suspendu au moment de la démonstration | Le palier gratuit suspend un projet après **7 jours sans requête**. Une démo qui dort deux semaines casse précisément quand le dirigeant clique. Une visite hebdomadaire suffit. **Horloge active** : dernière activité constatée en base le 2026-08-09. |
-| Échéance dépassée | La maquette était visée pour le **dimanche 9 août 2026**. Le site est en ligne depuis le 10 et le catalogue est complet, mais la prise de contact du §10 n'est pas consignée comme faite. Plus l'écart grandit, plus le risque de suspension ci-dessus se réalise avant la démonstration. |
+| Maquette indexée sous leur nom avant accord | `noindex` **vérifié sur le site en ligne**, et depuis le 2026-08-14 tenu par un interrupteur unique éteint par défaut (§9.1) — `robots.txt` et balise ne peuvent plus diverger. Lien non communiqué publiquement. |
+| Projet Supabase suspendu au moment de la présentation | Le palier gratuit suspend un projet après **7 jours sans requête**. Un site qui dort deux semaines casse précisément quand le dirigeant clique. Une visite hebdomadaire suffit. **Horloge active** : dernière activité constatée en base le 2026-08-09. |
+| Échéance dépassée | La maquette était visée pour le **dimanche 9 août 2026**. Le site est en ligne depuis le 10 et le catalogue est complet, mais la prise de contact du §11 n'est pas consignée comme faite. Plus l'écart grandit, plus le risque de suspension ci-dessus se réalise avant la présentation. |
 
 ---
 
-## 12. Journal d'avancement
+## 13. Journal d'avancement
 
-Mis à jour le 2026-08-12, après la revue de l'accueil rendu.
+Mis à jour le 2026-08-14, après le retrait du repli local et la pose du référencement.
 
 Trois états, et la distinction est volontaire : *écrit* veut dire que le code
 existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
@@ -441,20 +510,23 @@ existe, *vérifié* veut dire qu'il a tourné et qu'on a regardé le résultat.
 | Index et fiche réalisation, filtrage par catégorie | Vérifié |
 | Page formations | Vérifié |
 | Configurateur de devis, 4 étapes | **Vérifié le 2026-08-13** — demande déposée depuis l'écran et relue dans le tableau de bord |
-| Jeu de démonstration + génération du seed SQL | Vérifié — 17 réalisations, 13 prestations, 5 formations |
+| Catalogue initial + génération du seed SQL | Vérifié — 17 réalisations, 13 prestations, 5 formations |
 | Schéma Supabase et sécurité au niveau ligne | Vérifié en base réelle |
 | Formations rattachées aux besoins | Vérifié — migration `0002` |
-| `pnpm build` | **Vérifié le 2026-08-12 — 17 pages** |
-| Menu mobile | Corrigé — **rendu jamais observé sur un vrai téléphone** |
+| `pnpm build` | **Vérifié le 2026-08-14 — 53 pages pré-rendues** (17 auparavant) |
+| Menu mobile | **Corrigé et constaté sur téléphone le 2026-08-14** |
 | Articles | Retirés du périmètre — migration `0003` |
 | Contraste des étiquettes | **Corrigé et mesuré** — rendu non observé |
-| Tableau de bord piloté par schéma | **Livré** — connexion, lectures et publication vérifiées en base réelle |
+| Tableau de bord piloté par schéma | **Livré et complet** — création, envoi de visuel, modification et suppression toutes constatées en production |
 | Réinitialisation du mot de passe | Écrit — **cycle du courriel jamais parcouru** |
 | Déploiement Vercel | En ligne — <https://igrid-phi.vercel.app> |
+| Repli sur un catalogue local | **Retiré le 2026-08-14** — un seul chemin de lecture (§5.1) |
+| Référencement naturel | **Écrit et vérifié en local le 2026-08-14** (§9) — **jamais observé sur le déploiement** |
 
 ### Ce qui a été réellement contrôlé
 
-Appel HTTP sur chaque route depuis `localhost:3000`, en mode démonstration locale :
+Appel HTTP sur chaque route depuis `localhost:3000`, alors servi par le repli local
+depuis retiré :
 
 - `200` sur `/`, les **sept** pages `/besoins/*`, `/prestations`,
   `/prestations/abonnement-mensuel`, `/realisations`, `/realisations?categorie=logo`,
@@ -628,20 +700,54 @@ et relecture par le seul compte qui en a le droit.
 C'était la dernière ligne inscrite ici depuis le 10 août, et la plus lourde : le site
 peut vendre.
 
-Deux manques relevés à cette occasion, et qu'aucun essai ne réglera :
+**Le devenir d'une demande n'est volontairement pas traité** — arbitrage d'Ednord,
+consigné le 2026-08-14 : le périmètre s'arrête au produit minimum viable, où le trajet
+« un visiteur dépose, IGRID relit » suffit à prouver que le site vend. Deux suites
+connues, à ouvrir avec IGRID et non à décider pour eux :
 
 - **personne n'est prévenu.** La demande attend dans le tableau de bord qu'on aille la
   regarder. Ni courriel, ni notification — une demande déposée un vendredi soir peut
-  dormir tout le week-end ;
+  dormir tout le week-end. Le canal à retenir se discute : au Bénin, une notification
+  WhatsApp serait lue, un courriel probablement pas ;
 - **rien ne limite les envois.** La policy autorise l'insertion à tout visiteur, ce qui
-  est nécessaire, mais rien n'empêche d'en poster mille. Acceptable sur une maquette de
-  prospection ; à reprendre le jour où IGRID recevra du spam.
+  est nécessaire, mais rien n'empêche d'en poster mille. Sans conséquence tant que
+  l'adresse n'est pas publique ; à reprendre le jour où IGRID recevra du spam.
+
+### Le repli retiré et le référencement posé — 2026-08-14
+
+Deux chantiers menés le même jour, avant la présentation à IGRID.
+
+**Le repli local a disparu** (§5.1). `modeDemonstrationLocale` et les huit branches qui
+en dépendaient sont sorties de `services/contenus.ts`, le bandeau noir de
+`(site)/layout.tsx` avec elles ; `src/data/demonstration.ts` est devenu
+`catalogue-initial.ts` et `0001_donnees_demonstration.sql` est devenu
+`0001_catalogue_initial.sql`. **Le seed régénéré est identique ligne pour ligne hors
+en-tête** — 13 prestations, 17 réalisations, 5 formations : le renommage n'a rien perdu.
+`id` a quitté le type source, où il n'était qu'un identifiant inventé jamais lu.
+
+**Le référencement a été écrit de zéro** (§9) : plan du site, `robots.txt`, canoniques,
+vignettes de partage, cinq familles de données structurées, ancrage local des titres, et
+`generateStaticParams` sur les deux routes restées dynamiques.
+
+**Ce qui a été réellement contrôlé**, sur `pnpm build` puis `pnpm start` en local :
+
+- `pnpm lint` et `tsc --noEmit` sans erreur ; **53 pages pré-rendues** contre 17 ;
+- `/sitemap.xml` : **42 URL**, soit exactement 5 + 7 + 13 + 17. Aucune sous `/admin` ;
+- l'interrupteur d'indexation compilé **dans ses deux positions**, et les deux sorties
+  relevées — voir le tableau du §9.1. C'est le seul contrôle qui comptait : une balise
+  et un `robots.txt` qui divergent sont pires que pas de référencement du tout ;
+- JSON-LD relu à la sortie sur trois pages — `ProfessionalService` avec adresse et
+  téléphone, `BreadcrumbList` à trois niveaux, `Service` à 150 000 XOF sur l'abonnement,
+  `Course` sur les formations, `CreativeWork` sur une réalisation ;
+- `og:image` absolue sur l'accueil, remplacée par la couverture sur une fiche.
 
 ### Ce qui n'a toujours jamais tourné
 
-- **La modification et la suppression depuis le tableau de bord.** La création et
-  l'envoi de visuel, eux, sont éprouvés depuis le 2026-08-12 : une réalisation
-  enregistrée avec son visuel dans le bucket, dont l'URL publique répond.
+- **Le référencement sur le déploiement.** Tout ce qui précède a été vérifié en local,
+  sur une compilation de production, mais rien n'a encore été observé sur
+  `igrid-phi.vercel.app`. Il faudra y relever `/sitemap.xml`, `/robots.txt` et une
+  canonique après la prochaine mise en ligne — et poser `NEXT_PUBLIC_SITE_URL` sur
+  Vercel, faute de quoi les URL absolues porteront l'adresse de repli écrite en dur.
 - **Le cycle du courriel de réinitialisation**, qui dépend du réglage d'URL ci-dessus.
 - **La branche croissante du calcul d'ordre proposé.** Le cas décroissant a été observé
   — 205 sur une nouvelle réalisation. La valeur négative attendue pour une prestation,
@@ -651,7 +757,18 @@ Deux manques relevés à cette occasion, et qu'aucun essai ne réglera :
   vérifié — `/admin` répond en production et les témoignages y sont en ligne. Mais le
   passage de l'appel final à `text-titre` touche à la composition et n'a jamais été
   regardé par quelqu'un.
-- **Le rendu mobile, à l'œil.** Un défaut y a été trouvé et corrigé — le panneau du
-  menu, en `fixed`, était contenu par l'en-tête à cause de son `backdrop-filter`, ce
-  qui lui donnait une hauteur calculée nulle : le menu s'ouvrait vide alors que ses
-  liens étaient dans le DOM. Le correctif n'a pas encore été vu sur un téléphone.
+### Levé par Ednord — 2026-08-14
+
+Trois lignes sortent de la liste ci-dessus, non parce qu'un essai les a couvertes, mais
+parce qu'Ednord les a constatées lui-même. Consigné comme tel : l'observation vaut, sa
+trace n'existe que dans cette ligne.
+
+- **La modification et la suppression depuis le tableau de bord fonctionnent en
+  production.** La création et l'envoi de visuel l'étaient déjà depuis le 2026-08-12.
+  Les quatre opérations du back-office sont donc éprouvées.
+- **Le rendu mobile convient.** Un défaut y avait été trouvé et corrigé — le panneau du
+  menu, en `fixed`, était contenu par l'en-tête à cause de son `backdrop-filter`, ce qui
+  lui donnait une hauteur calculée nulle : le menu s'ouvrait vide alors que ses liens
+  étaient dans le DOM. Le correctif tient sur un vrai téléphone.
+- **Le devenir des demandes de devis n'est pas un manque mais un choix de périmètre**,
+  voir plus haut.

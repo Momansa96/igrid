@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
-import { site } from "@/config/site";
+import { site, siteIndexable, urlSite } from "@/config/site";
 import "./globals.css";
 
 const sans = Instrument_Sans({
@@ -18,21 +18,52 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+const descriptionSite =
+  "IGRID conçoit l'identité, l'affichage, les supports imprimés et les interfaces des " +
+  "marques béninoises. Dites-nous ce qu'il vous manque, nous vous montrons ce que nous " +
+  "avons déjà fait.";
+
+/** Vignette de partage. Ratio 2,7 pour 1,91 attendu : les réseaux recadrent au centre. */
+const vignettePartage = {
+  url: "/visuels/igrid-banniere-equipe.jpg",
+  width: 1860,
+  height: 689,
+  alt: `L'équipe d'${site.nom}, ${site.metier.toLowerCase()} à ${site.ville}`,
+};
+
 export const metadata: Metadata = {
+  // Sans base absolue, toute URL relative de cette page — vignette comprise — est
+  // rejetée : un lien partagé sur WhatsApp sortirait alors nu, sans titre ni image.
+  metadataBase: new URL(urlSite),
   title: {
     default: `${site.nom} — ${site.metier} à ${site.ville}`,
     template: `%s — ${site.nom}`,
   },
-  description:
-    "IGRID conçoit l'identité, l'affichage, les supports imprimés et les interfaces des marques béninoises. Dites-nous ce qu'il vous manque, nous vous montrons ce que nous avons déjà fait.",
+  description: descriptionSite,
+  // Le titre du template ne s'applique pas à l'accueil : `applicationName` et
+  // `authors` restent au niveau du site pour ne pas être répétés par page.
+  applicationName: site.nom,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "fr_BJ",
     siteName: site.nom,
+    url: "/",
+    title: `${site.nom} — ${site.metier} à ${site.ville}`,
+    description: descriptionSite,
+    images: [vignettePartage],
   },
-  // La démo de prospection ne doit pas se retrouver indexée sous le nom du client
-  // avant qu'il ait donné son accord.
-  robots: { index: false, follow: false },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.nom} — ${site.metier} à ${site.ville}`,
+    description: descriptionSite,
+    images: [vignettePartage.url],
+  },
+  // Tout le référencement est en place ; seul cet interrupteur le retient. Voir
+  // `siteIndexable` dans config/site.ts pour la raison — la marque est celle d'IGRID.
+  robots: siteIndexable
+    ? { index: true, follow: true, googleBot: { index: true, follow: true } }
+    : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

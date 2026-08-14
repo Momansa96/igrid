@@ -8,9 +8,11 @@ import { listerPrestations } from "@/services/contenus";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Prestations",
+  title: "Prestations et tarifs à Cotonou",
   description:
     "Identité, affichage, packaging, supports imprimés, interfaces et abonnement mensuel — avec les tarifs pratiqués.",
+  alternates: { canonical: "/prestations" },
+  openGraph: { url: "/prestations", title: "Prestations et tarifs — IGRID, Cotonou" },
 };
 
 export default async function PagePrestations() {

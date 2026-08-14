@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "Demander un devis",
   description:
     "Quatre questions pour situer votre besoin et sa fourchette de prix, avant même le premier échange.",
+  // Canonique nue : `?besoin=` et `?prestation=` ne font que préremplir le
+  // formulaire. Ce sont des états de saisie, pas des pages distinctes.
+  alternates: { canonical: "/devis" },
+  openGraph: { url: "/devis", title: "Demander un devis — IGRID, Cotonou" },
 };
 
 function premier(valeur: string | string[] | undefined): string | null {
