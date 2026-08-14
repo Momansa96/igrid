@@ -1,9 +1,12 @@
 /**
  * Coordonnées et identité IGRID.
  *
- * Sources : page Facebook officielle (fb.com/igridcom) et igrid.media, relevées le
- * 2026-08-08. À faire confirmer par le client avant mise en ligne : le site actuel
- * étant compromis, tout ce qui n'a pas été recoupé avec Facebook est suspect.
+ * Source unique de tout ce que le site affiche de l'agence : en-tête, pied de page,
+ * données structurées, titres de page. Une coordonnée qui change se change ici, et
+ * nulle part ailleurs.
+ *
+ * Valeurs relevées le 2026-08-08 sur la page Facebook officielle et l'ancien site.
+ * À confirmer par IGRID.
  */
 export const site = {
   nom: "IGRID",
@@ -30,7 +33,7 @@ export const site = {
     instagram: "https://instagram.com/igridmedia",
   },
 
-  /** Preuve sociale reprise de la page Facebook, à réactualiser avant livraison. */
+  /** Preuve sociale reprise de la page Facebook. À réactualiser périodiquement. */
   avis: { note: 100, nombre: 6 },
 } as const;
 
@@ -42,8 +45,9 @@ export const site = {
  * de contact réel au Bénin — sort sans vignette ni titre.
  *
  * Vercel n'expose pas d'URL de production à la compilation sous une forme stable ;
- * on la déclare donc explicitement, avec le déploiement actuel pour repli afin
- * qu'un environnement oublié dégrade la vignette au lieu de casser la compilation.
+ * on la déclare donc explicitement. Le repli n'est pas une configuration — il évite
+ * qu'un environnement oublié casse la compilation, et doit être remplacé par la vraie
+ * adresse sur chaque déploiement.
  */
 export const urlSite = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://igrid-phi.vercel.app"
@@ -53,11 +57,13 @@ export const urlSite = (
  * Interrupteur d'indexation — **un seul endroit**, lu par `layout.tsx`, `robots.ts`
  * et `sitemap.ts`.
  *
- * Faux par défaut, et c'est délibéré : cette maquette emploie la marque et les
- * visuels d'IGRID. La laisser s'indexer avant leur accord publierait leur contenu
- * sous un domaine qui n'est pas le leur. Le jour de l'accord, poser
- * `NEXT_PUBLIC_SITE_INDEXABLE=true` — tout le reste du référencement est déjà en
- * place et n'attend que ça.
+ * Faux par défaut, et c'est délibéré : un déploiement dont le contenu n'a pas encore
+ * été validé ne doit pas se faire indexer par accident. Ce qui entre dans l'index met
+ * des semaines à en sortir.
+ *
+ * Le jour de l'ouverture, poser `NEXT_PUBLIC_SITE_INDEXABLE=true` et redéployer — la
+ * variable est lue à la compilation. Tout le reste du référencement est déjà en place
+ * et n'attend que ça ; voir docs/REFERENCEMENT.md.
  */
 export const siteIndexable = process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true";
 
