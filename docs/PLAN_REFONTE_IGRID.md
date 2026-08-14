@@ -757,6 +757,7 @@ vignettes de partage, cinq familles de données structurées, ancrage local des 
   vérifié — `/admin` répond en production et les témoignages y sont en ligne. Mais le
   passage de l'appel final à `text-titre` touche à la composition et n'a jamais été
   regardé par quelqu'un.
+
 ### Levé par Ednord — 2026-08-14
 
 Trois lignes sortent de la liste ci-dessus, non parce qu'un essai les a couvertes, mais
@@ -772,3 +773,141 @@ trace n'existe que dans cette ligne.
   étaient dans le DOM. Le correctif tient sur un vrai téléphone.
 - **Le devenir des demandes de devis n'est pas un manque mais un choix de périmètre**,
   voir plus haut.
+
+### Mis en ligne et contrôlé en production — 2026-08-14
+
+Branche `feat/referencement-naturel-et-retrait-du-repli-local` mergée dans `main`, sur
+accord explicite d'Ednord, et poussée : `origin/main` en `56554cc`. Relevé sur
+<https://igrid-phi.vercel.app> après déploiement :
+
+- `/robots.txt` sert `Disallow: /` — l'interrupteur est bien éteint en production ;
+- `/sitemap.xml` : **42 URL**, l'accueil en tête ;
+- accueil en `noindex, nofollow`, canonique absolue, `og:image` absolue ;
+- **le bandeau de démonstration a disparu du HTML servi** — cherché, zéro occurrence ;
+- données structurées servies sur une fiche de prestation, titre ancré localement :
+  « Abonnement mensuel illimité à Cotonou — IGRID ».
+
+**Latence, trois mesures par page, à comparer au 2026-08-10 :**
+
+| Page | 2026-08-10 | 2026-08-14 |
+|---|---|---|
+| `/prestations/abonnement-mensuel` | 0,86 – 1,40 s, toujours `MISS` | **0,23 – 0,26 s**, `HIT` |
+| `/realisations/[slug]` | dynamique, non mesurée | **0,25 – 0,77 s**, `HIT` |
+| `/` | 0,42 s à chaud | **0,28 s**, `HIT` |
+
+C'est l'effet du `generateStaticParams` : les fiches ne traversent plus l'Atlantique
+pour interroger Dublin, elles sortent du cache de diffusion. Le levier `vercel.json`
+avec `"regions": ["dub1"]` n'a donc plus d'urgence.
+
+---
+
+## 14. Si IGRID accepte — la marche à suivre
+
+Écrit le 2026-08-14 pour la présentation du jour. Rien de ceci ne s'exécute sans
+mandat écrit d'IGRID : leur domaine, leur hébergement, leur messagerie.
+
+### 14.1 Ce que porte `igrid.media` aujourd'hui
+
+Relevé en DNS public le 2026-08-14, sans aucune connexion à leur infrastructure :
+
+| Enregistrement | Valeur | Ce que ça implique |
+|---|---|---|
+| `NS` | `ns1` / `ns2.dns-parking.com` | Zone DNS gérée chez Hostinger |
+| `A` (apex et `www`) | `191.96.63.186` | Hébergement mutualisé Hostinger |
+| `MX` | `mx1` / `mx2.hostinger.com` | **Leur messagerie professionnelle est sur ce domaine** |
+| `TXT` | SPF incluant `spf.mx.hostinger.com`, `spf.flockmail.com`, `relay.mailchannels.net` | Trois expéditeurs autorisés, dont un service tiers |
+
+**La ligne `MX` est celle qui décide de tout.** Une migration DNS menée sans elle coupe
+la messagerie d'IGRID, et une messagerie coupée se remarque en une heure — pas le site.
+
+### 14.2 L'incident a empiré depuis le constat du 8 août
+
+Compté le 2026-08-14 sur l'API REST publique : **2 225 articles** exposés, contre « plus
+de 100 » relevés le 2026-08-08. Le recompte est le fait marquant, pas le premier chiffre.
+
+Les titres les plus récents sont horodatés **2026-04-08**, et portent le suffixe
+`|igrid` : la marque du client est **collée dans les titres du spam**, ce qui indique une
+ferme de contenu qui exploite délibérément l'autorité du domaine. Ce n'est pas un
+squatteur de passage, c'est une exploitation installée.
+
+### 14.3 Garder `igrid.media`, ne pas en acheter un autre
+
+**Recommandation : conserver le domaine.** Trois raisons, dans l'ordre :
+
+1. **La messagerie y est attachée.** Changer de domaine, c'est changer toutes leurs
+   adresses professionnelles, sur toutes leurs cartes de visite, factures et devis.
+2. **C'est leur marque.** `igrid.media` est ce qu'ils écrivent partout depuis 2018.
+3. **Un nouveau domaine ne règle rien** : l'ancien resterait en ligne, sous leur nom,
+   avec ses 2 225 pages de casino et de contrefaçon. On se retrouverait avec le pire des
+   deux — une marque diluée sur deux adresses, et la pollution toujours indexée.
+
+Le seul cas où en acheter un se discute : si le domaine subit une **action manuelle**
+Google, visible dans la Search Console. À vérifier une fois l'accès obtenu, et pas
+avant : c'est une donnée qu'ils sont seuls à pouvoir lire.
+
+### 14.4 La bascule, dans l'ordre
+
+Aucune étape ne se saute, et la 1 conditionne toutes les autres.
+
+1. **Mandat écrit** d'IGRID, et sauvegarde complète de l'existant — fichiers
+   WordPress et base — faite par eux ou en leur présence. On ne supprime rien tant
+   que la nouvelle version n'a pas tourné plusieurs semaines.
+2. **Changer les mots de passe** Hostinger, WordPress et messagerie. Le site est
+   compromis depuis trois ans : tout identifiant qui y a servi est à considérer comme
+   connu de l'attaquant, y compris ceux de la messagerie hébergée au même endroit.
+3. **Abaisser le TTL** des enregistrements `A` du domaine à 300 s, quelques heures
+   avant la bascule. C'est ce qui rend un retour en arrière rapide au lieu de subir
+   une propagation de 24 h.
+4. **Déclarer le domaine dans Vercel** (`igrid.media` et `www.igrid.media`), puis, **en
+   gardant les serveurs de noms chez Hostinger**, ne modifier que deux lignes : le `A`
+   de l'apex vers l'adresse fournie par Vercel, et le `CNAME` de `www` vers
+   `cname.vercel-dns.com`. **Ne toucher ni aux `MX` ni aux `TXT`.**
+   *Déplacer les serveurs de noms vers Vercel ou Cloudflare obligerait à recréer la
+   zone entière à la main — et un `MX` oublié, c'est la messagerie d'IGRID par terre.
+   Le gain ne vaut pas ce risque.*
+5. **Poser les variables** sur Vercel : `NEXT_PUBLIC_SITE_URL=https://igrid.media` puis
+   `NEXT_PUBLIC_SITE_INDEXABLE=true`, et redéployer. C'est le moment, et pas avant, où
+   le site devient indexable (§9.1).
+6. **Rediriger l'ancien contenu.** Les URL légitimes de l'ancien site — Offres,
+   Réalisations, leurs rubriques — partent en `301` vers leur équivalent, pour que le
+   peu d'autorité qui a survécu se reporte. Les URL de spam partent en `410 Gone` :
+   c'est le code qui fait sortir une page de l'index le plus vite, là où un `404` laisse
+   Google réessayer pendant des mois.
+7. **Search Console** : valider la propriété, soumettre `/sitemap.xml`, demander le
+   retrait en masse des URL de spam, et **lire le rapport d'actions manuelles**. C'est
+   le seul endroit où l'on saura si le domaine a été sanctionné.
+8. **Ne résilier l'hébergement Hostinger** qu'une fois la messagerie confirmée
+   fonctionnelle et le site stable — et seulement si leur messagerie n'en dépend pas.
+
+**Délai à annoncer honnêtement** : la bascule technique tient dans une journée, la
+propagation DNS dans les 24 à 48 h. Le nettoyage de l'index, lui, se compte en
+**semaines à plusieurs mois**. Promettre mieux serait mentir.
+
+### 14.5 « Est-ce que ça peut se reproduire ? »
+
+La question sera posée. La réponse honnête est *non par le même chemin*, et surtout
+*plus en silence*.
+
+**Ce qui disparaît.** L'injection actuelle exploite ce qu'est un WordPress : du PHP
+exécuté à chaque visite, des extensions tierces, un système de fichiers inscriptible et
+une base accessible depuis le web. Le nouveau site n'a rien de tout cela — les pages
+sont **pré-calculées et servies depuis un cache de diffusion**. Il n'y a pas de code à
+exécuter pour un visiteur, donc pas de faille d'extension à exploiter. C'est la même
+raison qui explique les 0,25 s du §13 : ce qui rend le site rapide est ce qui le rend
+difficile à compromettre.
+
+**Ce qui reste, et qu'il faut nommer.** Trois comptes : GitHub, Vercel, Supabase, plus
+le compte administrateur du tableau de bord. Une compromission exigerait de **voler un
+identifiant**, pas d'exploiter une extension non mise à jour. Parades : double
+authentification sur les trois services, un seul compte administrateur inscrit en base,
+et la sécurité au niveau ligne qui limite déjà ce qu'un jeton public peut faire.
+
+**Ce qui change vraiment, c'est la détectabilité.** Le spam actuel a tenu trois ans
+parce que personne ne regardait. Ici, le contenu vit dans une base dont IGRID voit tout
+le catalogue sur un seul écran, et le site se reconstruit depuis le dépôt Git : une
+modification non voulue se voit dans l'historique et s'annule par un redéploiement.
+Trois ans d'injection invisible ne sont plus possibles.
+
+**Ce qu'il ne faut pas promettre** : « inviolable ». Aucun système ne l'est. Ce qu'on
+peut tenir : plus de surface d'exécution exposée, un inventaire de comptes qui tient sur
+trois lignes, et un retour à l'état sain en une commande.
