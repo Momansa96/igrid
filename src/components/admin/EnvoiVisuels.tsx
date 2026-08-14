@@ -29,14 +29,47 @@ const POIDS_MAX = 10 * 1024 * 1024;
  * disparaît sans erreur. On préfixe par l'horodatage : deux « logo.jpg » envoyés
  * depuis deux dossiers différents ne doivent pas s'écraser l'un l'autre.
  */
-function cleDeStockage(nom: string): string {
+function cleDeStockage(
+  nom: string,
+  taille: { largeur: number; hauteur: number } | null,
+): string {
   const propre = nom
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9.]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return `${Date.now()}-${propre || "visuel"}`;
+  // Les dimensions s'inscrivent entre l'horodatage et le nom. C'est ce qui permet au
+  // site de r\u00e9server la bonne place avant le chargement, sans colonne suppl\u00e9mentaire
+  // en base ni requ\u00eate r\u00e9seau au rendu : le stockage ne rend pas les dimensions d'un
+  // objet, et une migration pour deux entiers par visuel co\u00fbterait plus cher qu'elle
+  // ne rapporterait. `utils/visuels.ts` les relit.
+  const mesure = taille ? `${taille.largeur}x${taille.hauteur}-` : "";
+  return `${Date.now()}-${mesure}${propre || "visuel"}`;
+}
+
+/**
+ * Mesure une image avant son envoi, dans le navigateur.
+ *
+ * C'est le seul endroit o\u00f9 ses dimensions sont connues sans co\u00fbt : les retrouver c\u00f4t\u00e9
+ * serveur imposerait de ret\u00e9l\u00e9charger le fichier \u00e0 chaque rendu de page. Un \u00e9chec de
+ * lecture rend `null` et n'interrompt pas l'envoi \u2014 le visuel retombe alors sur le
+ * carr\u00e9 par d\u00e9faut, comme avant cette correction.
+ */
+function mesurer(fichier: File): Promise<{ largeur: number; hauteur: number } | null> {
+  return new Promise((resoudre) => {
+    const adresse = URL.createObjectURL(fichier);
+    const image = new window.Image();
+    image.onload = () => {
+      URL.revokeObjectURL(adresse);
+      resoudre({ largeur: image.naturalWidth, hauteur: image.naturalHeight });
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(adresse);
+      resoudre(null);
+    };
+    image.src = adresse;
+  });
 }
 
 export function EnvoiVisuels({
@@ -69,7 +102,7 @@ export function EnvoiVisuels({
           continue;
         }
 
-        const cle = cleDeStockage(fichier.name);
+        const cle = cleDeStockage(fichier.name, await mesurer(fichier));
         const { error } = await supabase.storage.from(BUCKET).upload(cle, fichier, {
           // Un an : les clés portent un horodatage, un visuel n'est jamais remplacé
           // en place, donc rien ne peut devenir périmé derrière cette URL.

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed:sql": "node --experimental-strip-types scripts/generer-seed.ts",
-    "icones": "node --experimental-strip-types scripts/generer-icones.ts"
+    "icones": "node --experimental-strip-types scripts/generer-icones.ts",
+    "dimensions": "node --experimental-strip-types scripts/generer-dimensions-visuels.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",

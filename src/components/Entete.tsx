@@ -17,10 +17,20 @@ export function Entete() {
   const [defile, setDefile] = useState(false);
   const [panneauBesoins, setPanneauBesoins] = useState(false);
   const [menuMobile, setMenuMobile] = useState(false);
+  /** Chemin pour lequel les panneaux ci-dessus ont été ouverts. Voir plus bas. */
+  const [cheminAffiche, setCheminAffiche] = useState(chemin);
 
-  // Le hero est une image plein écran : l'en-tête y est posé en transparence, puis
-  // reprend un fond dès qu'on quitte le haut de page, sinon les liens deviennent
-  // illisibles sur les visuels clairs.
+  // L'en-tête prend un fond, un flou et une bordure dès qu'on quitte le haut de la
+  // page : c'est ce qui le détache du contenu qui défile dessous.
+  //
+  // Il ne se superpose à RIEN. Un commentaire affirmait ici qu'il était « posé en
+  // transparence sur le hero » et qu'il reprenait un fond pour que ses liens restent
+  // lisibles sur les visuels clairs — c'était faux depuis toujours : il est `sticky`
+  // et rendu avant `<main>`, donc il occupe sa place dans le flux et la couverture
+  // commence en dessous. En haut de page, sa transparence ne laisse voir que le fond
+  // papier du site. Ne pas rétablir cette explication : elle décrivait une mise en
+  // page qui n'a jamais existé, et faisait croire à une contrainte de contraste
+  // inexistante.
   useEffect(() => {
     const surDefilement = () => setDefile(window.scrollY > 24);
     surDefilement();
@@ -28,11 +38,19 @@ export function Entete() {
     return () => window.removeEventListener("scroll", surDefilement);
   }, []);
 
-  // Sans ça, le menu mobile reste ouvert par-dessus la page d'arrivée après un clic.
-  useEffect(() => {
+  // Referme les panneaux quand on change de page, sinon le menu mobile reste ouvert
+  // par-dessus la page d'arrivée après un clic.
+  //
+  // Ajustement pendant le rendu plutôt qu'un effet : un effet ne s'exécute qu'APRÈS
+  // la peinture, si bien que la page d'arrivée s'affichait une image durant sous le
+  // menu encore ouvert, avant de le voir disparaître. React reconnaît ce motif — un
+  // `setState` pendant le rendu du même composant relance le rendu immédiatement,
+  // sans rien peindre entre les deux.
+  if (chemin !== cheminAffiche) {
+    setCheminAffiche(chemin);
     setMenuMobile(false);
     setPanneauBesoins(false);
-  }, [chemin]);
+  }
 
   useEffect(() => {
     document.body.style.overflow = menuMobile ? "hidden" : "";
