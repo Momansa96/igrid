@@ -842,7 +842,9 @@ anglais et en russe.
 
 Deux détails qui achèvent la démonstration :
 
-- l'injection tourne **depuis 2021**, soit environ cinq ans, et non trois ;
+- l'injection tourne **depuis janvier 2020 au plus tard** — six ans. Les seules dates
+  de publication laissaient croire à 2021 ; la ventilation par auteur du §14.3 bis
+  remonte à 2020 ;
 - les titres récents portent le suffixe **`|igrid`** — la marque du client est collée
   dans les titres du spam. Ce n'est pas un squatteur de passage : c'est une ferme de
   contenu qui exploite délibérément l'autorité de leur domaine, et qui la signe.
@@ -905,6 +907,66 @@ Aucune étape ne se saute, et la 1 conditionne toutes les autres.
 **Délai à annoncer honnêtement** : la bascule technique tient dans une journée, la
 propagation DNS dans les 24 à 48 h. Le nettoyage de l'index, lui, se compte en
 **semaines à plusieurs mois**. Promettre mieux serait mentir.
+
+### 14.3 bis Par où c'est entré — ce que les données publiques établissent
+
+Relevé le 2026-08-14 sur l'API REST publique, en lecture seule. Aucune tentative de
+connexion, aucun envoi, aucune sonde d'intrusion : uniquement des `GET` sur ce que le
+site sert à n'importe quel visiteur.
+
+**Trois comptes publient sur ce site, et les 2 225 articles se répartissent ainsi :**
+
+| Compte | Articles | Période | Nature |
+|---|---|---|---|
+| `aniketos` (id 1) | 240 | fév. 2018 → oct. 2023 | **9 légitimes** en 2018, puis **231 de spam** |
+| `smith` (id 2) | **1 968** | janv. 2020 → sept. 2023 | spam intégral, du Forex russe aux casinos |
+| `wpadmin` (id 8) | 17 | juin 2024 → avril 2026 | la vague récente, titres suffixés `\|igrid` |
+
+**Trois constats que ce tableau impose :**
+
+1. **Le compte d'origine d'IGRID a servi à publier 231 articles de spam**, les derniers
+   le 2023-10-01 (Vulkan Vegas, Mostbet, en polonais et en russe). Ce n'est donc pas
+   seulement un compte pirate ajouté à côté : **leurs propres identifiants ont été
+   utilisés.**
+2. **L'accès dure depuis janvier 2020 au plus tard** — six ans, pas cinq comme estimé
+   plus haut à partir des seules dates de publication.
+3. **Trois comptes se succèdent sans se recouvrir** : `smith` s'arrête fin septembre
+   2023, `aniketos` le 1er octobre 2023, et `wpadmin` reprend en juin 2024. Cette
+   succession dit une chose précise — **à chaque fois qu'un canal a été fermé, un autre
+   est apparu.** Le site a été nettoyé en surface, jamais assaini.
+
+**Deux éléments de contexte, également publics :**
+
+- **`xmlrpc.php` répond** (`405 — accepts POST requests only`, donc actif). C'est le
+  canal historique de publication automatisée en masse, et celui qui permet d'essayer
+  de nombreux mots de passe en une seule requête.
+- **L'inscription publique est fermée** (`registration=disabled`). Les comptes `smith`
+  et `wpadmin` n'ont donc pas pu être créés par le formulaire d'inscription : ils ont
+  été créés **avec des droits d'administrateur déjà en main**, ou par du code.
+- Tout le spam atterrit dans la **catégorie 1**, la catégorie par défaut, là où le
+  contenu légitime de 2018 est rangé en catégories 3 et 6. Personne ne trie : c'est
+  scripté.
+
+**Ce qui reste supposé, et doit être présenté comme tel.** Le vecteur *initial* ne se
+déduit pas de l'extérieur. Les trois hypothèses ordinaires sont une extension ou un
+thème vulnérable, un mot de passe administrateur faible ou réutilisé, et une attaque en
+force via `xmlrpc.php`. Les départager exige trois choses côté serveur, qu'IGRID seule
+peut fournir :
+
+- la date d'inscription des comptes 2 et 8 (`wp_users.user_registered`) ;
+- les journaux d'accès autour de ces dates ;
+- la date de modification des fichiers PHP, qui révèle les portes dérobées déposées.
+
+**Ce que ça change pour la suite.** Supprimer les 2 216 articles ne réparerait rien :
+la succession des trois comptes prouve que la suppression a déjà été tentée et que
+l'accès est resté. On ne nettoie pas un site dont on ne peut plus établir l'intégrité,
+on le reconstruit — ce qui est précisément la proposition.
+
+Et cela durcit l'étape 2 du §14.4 : il ne s'agit pas seulement de changer les mots de
+passe, mais de **considérer le serveur entier comme compromis**. Aucun fichier de
+l'ancien site ne doit être recopié vers le nouveau, la messagerie hébergée au même
+endroit est à traiter comme exposée, et si d'autres sites vivent sous le même compte
+Hostinger, ils sont à vérifier aussi.
 
 ### 14.5 « Est-ce que ça peut se reproduire ? »
 
