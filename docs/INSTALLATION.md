@@ -74,20 +74,78 @@ envoyés plus tard depuis le tableau de bord.
 
 ## 4. Créer le compte administrateur
 
-1. **Authentication > Users > Add user**, avec **Auto Confirm User coché**.
-2. Puis, en SQL :
+Deux gestes, dont le second **ne passe pas par l'éditeur SQL de la console** — voir le
+piège en fin d'étape.
 
-```sql
-insert into administrateurs (utilisateur_id) values ('<uuid-du-compte>');
+### 4.1 Créer le compte
+
+**Authentication > Users > Add user**, avec **Auto Confirm User coché**. Sans la
+confirmation, la connexion échoue sur un message d'authentification alors que le compte
+existe.
+
+Relever l'UUID du compte : menu `⋯` en bout de ligne, **Copy user UID**. C'est la valeur
+attendue à l'étape suivante — pas l'adresse e-mail.
+
+### 4.2 L'inscrire dans `administrateurs`, en `psql`
+
+Avec la chaîne de connexion du **Session pooler** (§1), qui ouvre la session en
+`postgres` :
+
+```bash
+psql "<chaîne-du-session-pooler>" -c "insert into administrateurs (utilisateur_id) values ('<uuid-du-compte>') on conflict (utilisateur_id) do nothing;"
 ```
 
-> **Sans cette seconde ligne, `est_administrateur()` rend `false`, y compris pour le
+Cette chaîne contient le mot de passe de la base. La garder dans `.env.local` sous
+`DATABASE_URL` évite de la recoller à chaque fois — elle n'est pas dans
+`.env.local.example`, qui est versionné, et c'est voulu. Dans ce cas :
+`set -a; . ./.env.local; set +a`, puis `psql "$DATABASE_URL"`. Sans ce chargement,
+`$DATABASE_URL` est vide et `psql` échoue sur un message qui n'évoque rien.
+
+> **Sans cette seconde étape, `est_administrateur()` rend `false`, y compris pour le
 > compte qui vient d'être créé.** Le tableau de bord affiche alors l'écran « compte sans
 > droit d'écriture », et l'on croit à une erreur d'authentification alors que
 > l'authentification a parfaitement fonctionné.
 
-Ajouter un second administrateur ne demande qu'une ligne de plus dans cette table :
-aucune migration, aucun identifiant en dur dans le code.
+Contrôle, qui doit faire apparaître l'adresse attendue :
+
+```bash
+psql "<chaîne-du-session-pooler>" -c "select u.email, a.cree_le from administrateurs a join auth.users u on u.id = a.utilisateur_id order by a.cree_le;"
+```
+
+### Le piège : l'éditeur SQL de la console n'y arrive pas
+
+Selon le rôle sous lequel il exécute les requêtes, l'éditeur SQL de Supabase rend deux
+erreurs distinctes sur cette étape :
+
+| Requête | Erreur |
+|---|---|
+| lire `auth.users` | `42501: permission denied for table users` |
+| écrire dans `administrateurs` | `42501: new row violates row-level security policy` |
+
+La seconde **n'est pas un défaut** : `administrateurs` a RLS active et **aucune policy**,
+délibérément (`supabase/migrations/0001_schema_initial.sql`). Rien de ce qui passe par un
+client ne doit pouvoir écrire la table d'autorisation. Seul un rôle qui contourne RLS —
+`postgres`, propriétaire des tables, ou `service_role` — en vient à bout ; d'où le `psql`
+de 4.2.
+
+> **Ne pas suivre le `HINT` de la première erreur.** PostgreSQL suggère
+> `GRANT SELECT ON auth.users TO authenticated` : ce serait donner à tout compte connecté
+> la lecture de la table des comptes. C'est un message générique, pas un conseil adapté
+> ici — et le besoin est ponctuel, l'UUID s'obtient en deux clics à l'étape 4.1.
+>
+> Ne pas créer non plus de policy d'insertion sur `administrateurs` pour débloquer
+> l'écriture : elle permettrait à n'importe quel compte connecté de **s'ajouter lui-même
+> comme administrateur**.
+
+### Ajouter un administrateur plus tard
+
+Exactement la même procédure : créer le compte en 4.1, l'inscrire en 4.2. Aucune
+migration, aucun identifiant en dur dans le code — la table accepte autant de lignes que
+nécessaire.
+
+Si l'intéressé doit choisir son propre mot de passe, il passe par « Mot de passe oublié »
+sur `/admin/connexion`. Cela suppose les origines de redirection déclarées côté Supabase
+(voir *Après la mise en service*, en fin de document).
 
 ---
 

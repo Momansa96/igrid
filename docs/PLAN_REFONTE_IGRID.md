@@ -248,7 +248,10 @@ pour reconstruire un environnement.
    chemins relatifs servis depuis `public/`.
 4. Authentication > Users > Add user, **Auto Confirm User coché**, puis
    `insert into administrateurs (utilisateur_id) values ('<uuid>');`. Sans cette
-   ligne, `est_administrateur()` rend `false` y compris pour son auteur.
+   ligne, `est_administrateur()` rend `false` y compris pour son auteur. Cet
+   `insert` **échoue depuis l'éditeur SQL de la console** — `administrateurs` n'a
+   aucune policy, c'est voulu : il se fait en `psql`, procédure détaillée en
+   [`INSTALLATION.md`](INSTALLATION.md#4-créer-le-compte-administrateur).
 5. Renseigner `.env.local` — voir `.env.local.example`, qui liste aussi
    `NEXT_PUBLIC_SITE_URL` et `NEXT_PUBLIC_SITE_INDEXABLE` (§9.1). Sans les deux
    variables Supabase, `pnpm dev` comme `pnpm build` échouent d'emblée : depuis le
